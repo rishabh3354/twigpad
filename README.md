@@ -166,6 +166,25 @@ The snap can open notes in your home folder. For notes on USB sticks and other
 drives, allow it once with `sudo snap connect twigpad:removable-media`. To open
 `.hjt` files from the file manager, right-click one and use **Open With**.
 
+### Flatpak bundle
+
+[Download the latest Flatpak bundle](https://github.com/rishabh3354/twigpad/releases/latest/download/Twigpad-x86_64.flatpak)
+(this link always gives the newest version) and install it for your user:
+
+```bash
+curl -LO https://github.com/rishabh3354/twigpad/releases/latest/download/Twigpad-x86_64.flatpak
+flatpak install --user Twigpad-x86_64.flatpak
+flatpak run com.warlordsoftwares.twigpad
+```
+
+Flatpak downloads the KDE runtime it needs from Flathub the first time (add
+Flathub with `flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo`
+if your system does not have it). The bundle is not on Flathub, so it does not
+update by itself: install a newer bundle the same way. It can open notes in
+your home folder and on USB sticks and other drives, and `.hjt` and `.twig`
+files open with Twigpad from the file manager. Remove it with
+`flatpak uninstall --user com.warlordsoftwares.twigpad`.
+
 ### With pip
 
 Twigpad needs Python 3.8+ and PyQt5. Password protection also needs
@@ -225,7 +244,7 @@ Press <kbd>F1</kbd> in Twigpad for the full list with a search box. All keys and
 
 Install Twigpad and open the file with **File → Open**, or run `twigpad file.hjt`.
 To open `.hjt` files by double-clicking them, choose **Options → Open .hjt Files with Twigpad**
-(with the snap, right-click a file and use **Open With** instead).
+(with the snap or the Flatpak, right-click a file and use **Open With** instead).
 
 ### Can I use my TreePad Lite files on Linux without Wine?
 

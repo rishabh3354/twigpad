@@ -1,0 +1,3 @@
+#!/bin/sh
+# Starts Twigpad inside the Flatpak.
+exec python3 -m twigpad "$@"

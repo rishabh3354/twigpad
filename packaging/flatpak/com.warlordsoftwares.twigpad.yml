@@ -1,0 +1,70 @@
+# Flatpak of Twigpad, shared as a single-file bundle on GitHub releases (not
+# Flathub). Build with packaging/flatpak/build-flatpak.sh; see CONTRIBUTING.md.
+app-id: com.warlordsoftwares.twigpad
+runtime: org.kde.Platform
+runtime-version: "5.15-25.08"
+sdk: org.kde.Sdk
+# PyQt5 comes from Riverbank's base app; the KDE runtime brings Qt, the
+# Hunspell library and 150 Hunspell dictionaries (in /usr/share/hunspell).
+base: com.riverbankcomputing.PyQt.BaseApp
+base-version: "5.15-25.08"
+command: twigpad
+
+build-options:
+  env:
+    - BASEAPP_REMOVE_WEBENGINE=1
+
+cleanup-commands:
+  - /app/cleanup-BaseApp.sh
+
+finish-args:
+  - --share=ipc
+  - --share=network               # Options > Spelling > Download Dictionaries
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=cups                 # File > Print
+  - --device=dri
+  - --filesystem=home             # notes files, with their backups beside them
+  - --filesystem=/media           # USB sticks and other drives
+  - --filesystem=/run/media
+  - --filesystem=/mnt
+  - --talk-name=org.kde.StatusNotifierWatcher   # system tray icon
+
+modules:
+  - name: pycryptodome            # password-protected notes files
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-index --find-links=. --prefix=/app --no-deps pycryptodome
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/a0/3f/e6a6b5d261746378a9267af50463d6aa01f88f88c98bedfd404c94eb7ec6/pycryptodome-3.24.1-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+        sha256: 93619c3117a8f14ea1267b427e465d152a66c89c3d3c643262070c05b2855aae
+
+  - name: twigpad
+    buildsystem: simple
+    build-commands:
+      # The package is copied rather than pip-installed: no build backend needed.
+      - |
+        site="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base": "/app"}))')"
+        mkdir -p "$site"
+        cp -r src/twigpad "$site/twigpad"
+        find "$site/twigpad" -name '__pycache__' -prune -exec rm -rf {} +
+        python3 -m compileall -q "$site/twigpad"
+      - install -Dm755 packaging/flatpak/twigpad /app/bin/twigpad
+      - install -Dm644 data/com.warlordsoftwares.twigpad.desktop /app/share/applications/com.warlordsoftwares.twigpad.desktop
+      - install -Dm644 data/com.warlordsoftwares.twigpad.metainfo.xml /app/share/metainfo/com.warlordsoftwares.twigpad.metainfo.xml
+      # Named after the app ID, so Flatpak registers the .hjt and .twig file types.
+      - install -Dm644 data/twigpad-mime.xml /app/share/mime/packages/com.warlordsoftwares.twigpad.xml
+      - install -Dm644 src/twigpad/resources/twigpad.svg /app/share/icons/hicolor/scalable/apps/com.warlordsoftwares.twigpad.svg
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - .git
+          - .venv
+          - .idea
+          - build
+          - dist
+          - snap
+          - docs
+          - tests

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Build the Twigpad snap and AppImage, then publish them.
+"""Build the Twigpad snap, AppImage and Flatpak bundle, then publish them.
 
     python3 tools/release.py --dry-run           # what would happen; checks tools and logins
-    python3 tools/release.py --no-upload         # build both into dist/
-    python3 tools/release.py --channel beta      # build both, upload the snap to beta and
-                                                 # the AppImage to the GitHub release v<version>
-    python3 tools/release.py --appimage-only     # only the AppImage (--snap-only: only the snap)
+    python3 tools/release.py --no-upload         # build all three into dist/
+    python3 tools/release.py --channel beta      # build all three, upload the snap to beta and
+                                                 # the AppImage and Flatpak to the GitHub release v<version>
+    python3 tools/release.py --appimage-only     # only the AppImage (--snap-only, --flatpak-only)
     python3 tools/release.py --upload-only       # upload what is already in dist/
 
 The version comes from ``twigpad.__version__`` (``src/twigpad/__init__.py``,
@@ -31,12 +31,16 @@ from typing import List, Optional
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 APPIMAGE_SCRIPT = os.path.join(ROOT, "packaging", "appimage", "build-appimage.sh")
+FLATPAK_SCRIPT = os.path.join(ROOT, "packaging", "flatpak", "build-flatpak.sh")
 SNAP_NAME = "twigpad"
 REPO_URL = "https://github.com/rishabh3354/twigpad"
 # Each release also carries the AppImage under this fixed name, so the link
 # .../releases/latest/download/Twigpad-x86_64.AppImage always gives the newest one.
 APPIMAGE_LATEST = "Twigpad-x86_64.AppImage"
 APPIMAGE_LATEST_URL = f"{REPO_URL}/releases/latest/download/{APPIMAGE_LATEST}"
+FLATPAK_LATEST = "Twigpad-x86_64.flatpak"     # the same for the Flatpak bundle
+FLATPAK_LATEST_URL = f"{REPO_URL}/releases/latest/download/{FLATPAK_LATEST}"
+FLATHUB_REPO = "https://dl.flathub.org/repo/flathub.flatpakrepo"
 CHANNELS = ("stable", "candidate", "beta", "edge")
 
 
@@ -83,8 +87,12 @@ class Release:
         self.tag = f"v{self.version}"
         self.snap_file = os.path.join(DIST, f"{SNAP_NAME}_{self.version}_{snap_arch()}.snap")
         self.appimage_file = os.path.join(DIST, f"Twigpad-{self.version}-x86_64.AppImage")
-        self.do_snap = not args.appimage_only
-        self.do_appimage = not args.snap_only
+        self.flatpak_file = os.path.join(DIST, f"Twigpad-{self.version}-x86_64.flatpak")
+        only = args.snap_only or args.appimage_only or args.flatpak_only
+        self.do_snap = args.snap_only or not only
+        self.do_appimage = args.appimage_only or not only
+        self.do_flatpak = args.flatpak_only or not only
+        self.do_github = self.do_appimage or self.do_flatpak
         self.build = not args.upload_only
         self.upload = not args.no_upload
         self.problems: List[str] = []
@@ -131,9 +139,11 @@ class Release:
     def preflight(self) -> None:
         a = self.args
         self.say(f"Twigpad {self.version} (tag {self.tag})")
-        parts = [p for p, on in (("snap", self.do_snap), ("AppImage", self.do_appimage)) if on]
-        steps = (["build"] if self.build else []) + ([f"upload (snap channel: {a.channel})"] if self.upload else [])
-        self.say(f"Packages: {' and '.join(parts)}; steps: {', '.join(steps) or 'none'}"
+        parts = [p for p, on in (("snap", self.do_snap), ("AppImage", self.do_appimage),
+                                 ("Flatpak", self.do_flatpak)) if on]
+        steps = (["build"] if self.build else []) + (
+            [f"upload (snap channel: {a.channel})" if self.do_snap else "upload"] if self.upload else [])
+        self.say(f"Packages: {', '.join(parts)}; steps: {', '.join(steps) or 'none'}"
                  + ("  [dry run: nothing is built or uploaded]" if a.dry_run else ""))
         self.say("Checking tools and logins")
 
@@ -179,6 +189,30 @@ class Release:
                     if not shutil.which(tool):
                         self.problem(f"{tool} is missing (the AppImage is built on Debian or Ubuntu). "
                                      f"Install it with: sudo apt install {pkg}")
+            if not self.build and not os.path.isfile(self.appimage_file):
+                self.problem(f"{os.path.relpath(self.appimage_file, ROOT)} does not exist; build it first")
+
+        if self.do_flatpak:
+            if self.build:
+                if platform.machine() != "x86_64":
+                    self.problem("the Flatpak bundle can only be built on x86_64")
+                if self.need_tool("flatpak", "sudo apt install flatpak"):
+                    if not (shutil.which("flatpak-builder")
+                            or self.check(["flatpak", "info", "org.flatpak.Builder"]).returncode == 0):
+                        self.problem("flatpak-builder is missing. Install it with: "
+                                     "flatpak install --user flathub org.flatpak.Builder")
+                    else:
+                        self.ok("flatpak-builder found")
+                    remotes = self.check(["flatpak", "remotes", "--columns=name"]).stdout.split()
+                    if "flathub" not in remotes:
+                        self.problem("the flathub remote is missing (the build gets the KDE SDK from it). "
+                                     f"Add it with: flatpak remote-add --user --if-not-exists flathub {FLATHUB_REPO}")
+                    else:
+                        self.ok("flathub remote found")
+            if not self.build and not os.path.isfile(self.flatpak_file):
+                self.problem(f"{os.path.relpath(self.flatpak_file, ROOT)} does not exist; build it first")
+
+        if self.do_github:
             if self.upload and self.need_tool("gh", "sudo apt install gh  (see https://cli.github.com)"):
                 if self.check(["gh", "auth", "status"]).returncode != 0:
                     self.problem("not logged in to GitHub. Run: gh auth login")
@@ -194,8 +228,6 @@ class Release:
                     if release_notes(self.version) is None:
                         self.say(f"   ! CHANGELOG.md has no '## [{self.version}]' section; "
                                  "the release notes will only link to the changelog")
-            if not self.build and not os.path.isfile(self.appimage_file):
-                self.problem(f"{os.path.relpath(self.appimage_file, ROOT)} does not exist; build it first")
 
         if self.problems and not a.dry_run:
             raise Stop(f"{len(self.problems)} problem(s) found; nothing was "
@@ -223,14 +255,22 @@ class Release:
         self.run(["bash", APPIMAGE_SCRIPT, DIST])
         self.check_fresh(self.appimage_file)
 
+    def build_flatpak(self) -> None:
+        self.say("Building the Flatpak bundle (flatpak-builder, KDE runtime from Flathub)")
+        os.makedirs(DIST, exist_ok=True)
+        self.run(["bash", FLATPAK_SCRIPT, DIST])
+        self.check_fresh(self.flatpak_file)
+
     def confirm_upload(self) -> None:
         if self.args.dry_run or self.args.yes:
             return
         targets = []
         if self.do_snap:
             targets.append(f"{os.path.basename(self.snap_file)} to the Snap Store ({self.args.channel})")
-        if self.do_appimage:
-            targets.append(f"{os.path.basename(self.appimage_file)} to the GitHub release {self.tag}")
+        github = [os.path.basename(f) for f, on in ((self.appimage_file, self.do_appimage),
+                                                    (self.flatpak_file, self.do_flatpak)) if on]
+        if github:
+            targets.append(f"{' and '.join(github)} to the GitHub release {self.tag}")
         if not sys.stdin.isatty():
             raise Stop("not asking for confirmation without a terminal; pass --yes to upload")
         answer = input("Upload " + " and ".join(targets) + "? [y/N] ").strip().lower()
@@ -241,34 +281,56 @@ class Release:
         self.say(f"Uploading the snap to the {self.args.channel} channel")
         self.run(["snapcraft", "upload", f"--release={self.args.channel}", self.snap_file])
 
-    def latest_copy(self) -> str:
-        """The same AppImage under the fixed name (a copy in dist/)."""
-        path = os.path.join(DIST, APPIMAGE_LATEST)
+    def latest_copy(self, path: str, name: str, mode: int) -> str:
+        """The same file under a fixed name (a copy in dist/)."""
+        copy = os.path.join(DIST, name)
         if self.args.dry_run:
-            self.say(f"   would copy {os.path.basename(self.appimage_file)} to {APPIMAGE_LATEST}")
+            self.say(f"   would copy {os.path.basename(path)} to {name}")
         else:
-            shutil.copyfile(self.appimage_file, path)
-            os.chmod(path, 0o755)
-        return path
+            shutil.copyfile(path, copy)
+            os.chmod(copy, mode)
+        return copy
 
-    def upload_appimage(self) -> None:
-        files = [self.appimage_file, self.latest_copy()]
-        # One .zsync for both: the update information inside the AppImage looks
-        # for Twigpad-*-x86_64.AppImage.zsync, the versioned file's.
-        zsync = self.appimage_file + ".zsync"
-        if os.path.isfile(zsync) or self.args.dry_run:   # appimagetool writes it beside the AppImage
-            files.append(zsync)
+    def github_files(self) -> List[str]:
+        files = []
+        if self.do_appimage:
+            files += [self.appimage_file, self.latest_copy(self.appimage_file, APPIMAGE_LATEST, 0o755)]
+            # One .zsync for both: the update information inside the AppImage looks
+            # for Twigpad-*-x86_64.AppImage.zsync, the versioned file's.
+            zsync = self.appimage_file + ".zsync"
+            if os.path.isfile(zsync) or self.args.dry_run:   # appimagetool writes it beside the AppImage
+                files.append(zsync)
+        if self.do_flatpak:
+            files += [self.flatpak_file, self.latest_copy(self.flatpak_file, FLATPAK_LATEST, 0o644)]
+        return files
+
+    def download_notes(self) -> str:
+        lines = ["## Download", ""]
+        if self.do_appimage:
+            lines.append(f"- **AppImage:** `{os.path.basename(self.appimage_file)}`, or `{APPIMAGE_LATEST}` "
+                         f"(the same file). {APPIMAGE_LATEST_URL} always gives the newest release.")
+        if self.do_flatpak:
+            lines.append(f"- **Flatpak:** `{os.path.basename(self.flatpak_file)}`, or `{FLATPAK_LATEST}` "
+                         f"(the same file). Install it with `flatpak install --user {FLATPAK_LATEST}`; "
+                         "Flatpak fetches the KDE runtime from Flathub. "
+                         f"{FLATPAK_LATEST_URL} always gives the newest release.")
+        if self.do_snap:
+            lines.append(f"- **Snap:** `sudo snap install {SNAP_NAME}`")
+        return "\n".join(lines)
+
+    def upload_github(self) -> None:
+        files = self.github_files()
+        what = " and ".join(p for p, on in (("AppImage", self.do_appimage), ("Flatpak", self.do_flatpak)) if on)
         exists = shutil.which("gh") is not None and self.check(["gh", "release", "view", self.tag]).returncode == 0
         if exists:
-            self.say(f"Adding the AppImage to the existing GitHub release {self.tag}")
+            self.say(f"Adding the {what} to the existing GitHub release {self.tag}")
             self.run(["gh", "release", "upload", self.tag, "--clobber", *files])
+            self.say("   ! the release notes are left as they are; check their download links")
             return
-        self.say(f"Creating the GitHub release {self.tag} with the AppImage")
+        self.say(f"Creating the GitHub release {self.tag} with the {what}")
         notes = release_notes(self.version) or (
             f"See [CHANGELOG.md]({REPO_URL}/blob/{self.tag}/CHANGELOG.md).")
-        notes += (f"\n\n**AppImage:** download `{os.path.basename(self.appimage_file)}`, or "
-                  f"`{APPIMAGE_LATEST}` (the same file). The link {APPIMAGE_LATEST_URL} "
-                  "always gives the newest release.")
+        notes += "\n\n" + self.download_notes()
         with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as fh:
             fh.write(notes + "\n")
         try:
@@ -282,13 +344,16 @@ class Release:
         finally:
             os.unlink(fh.name)
         if self.args.channel != "stable":
-            self.say(f"   ! a pre-release: {APPIMAGE_LATEST_URL} keeps giving the last full release")
+            self.say("   ! a pre-release: the releases/latest/download links keep giving the last full release")
 
     def report_links(self) -> None:
-        if self.upload and self.do_appimage:
-            self.say(f"AppImage links: {REPO_URL}/releases/download/{self.tag}/"
-                     f"{os.path.basename(self.appimage_file)}")
-            self.say(f"                {APPIMAGE_LATEST_URL}  (always the newest)")
+        if not self.upload:
+            return
+        for label, on, path, latest in (("AppImage", self.do_appimage, self.appimage_file, APPIMAGE_LATEST_URL),
+                                        ("Flatpak", self.do_flatpak, self.flatpak_file, FLATPAK_LATEST_URL)):
+            if on:
+                self.say(f"{label} links: {REPO_URL}/releases/download/{self.tag}/{os.path.basename(path)}")
+                self.say(f"{' ' * len(label)}        {latest}  (always the newest)")
 
     def main(self) -> None:
         self.preflight()
@@ -297,12 +362,14 @@ class Release:
                 self.build_snap()
             if self.do_appimage:
                 self.build_appimage()
+            if self.do_flatpak:
+                self.build_flatpak()
         if self.upload:
             self.confirm_upload()
             if self.do_snap:
                 self.upload_snap()
-            if self.do_appimage:
-                self.upload_appimage()
+            if self.do_github:
+                self.upload_github()
         self.report_links()
         if not self.args.dry_run:
             self.say("Done.")
@@ -313,16 +380,17 @@ class Release:
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Build and publish the Twigpad snap and AppImage.")
+    p = argparse.ArgumentParser(description="Build and publish the Twigpad snap, AppImage and Flatpak bundle.")
     only = p.add_mutually_exclusive_group()
     only.add_argument("--snap-only", action="store_true", help="only the snap")
     only.add_argument("--appimage-only", action="store_true", help="only the AppImage")
+    only.add_argument("--flatpak-only", action="store_true", help="only the Flatpak bundle")
     steps = p.add_mutually_exclusive_group()
     steps.add_argument("--no-upload", action="store_true", help="build, but do not upload")
     steps.add_argument("--upload-only", action="store_true", help="upload what is already in dist/")
     p.add_argument("--channel", choices=CHANNELS, default="edge",
                    help="Snap Store channel to release to (default: edge). Anything but stable "
-                        "also marks the GitHub release as a pre-release.")
+                        "also marks a new GitHub release as a pre-release.")
     p.add_argument("--dry-run", action="store_true",
                    help="check tools and logins and print the commands, without building or uploading")
     p.add_argument("--yes", action="store_true", help="upload without asking first")

@@ -80,7 +80,7 @@ runs) and adds a title bar, rounded corners and a shadow.
 
 ## Packaging and releases
 
-The Snap and the AppImage are built from these files:
+The Snap, the AppImage and the Flatpak bundle are built from these files:
 
 | Path | Contents |
 |---|---|
@@ -88,21 +88,29 @@ The Snap and the AppImage are built from these files:
 | `packaging/appimage/build-appimage.sh` | AppImage build: a standalone Python, the pinned wheels, Hunspell and the xcb libraries, packed by appimagetool |
 | `packaging/appimage/requirements.txt` | The Python packages in the AppImage, pinned with their SHA-256 sums |
 | `packaging/appimage/AppRun` | Starts Twigpad inside the AppImage |
-| `tools/release.py` | Builds both and uploads them |
+| `packaging/flatpak/com.warlordsoftwares.twigpad.yml` | Flatpak manifest: the KDE 5.15-25.08 runtime (Qt, Hunspell and its dictionaries), PyQt5 from Riverbank's PyQt base app, PyCryptodome from PyPI |
+| `packaging/flatpak/build-flatpak.sh` | Builds the manifest with flatpak-builder and packs it into a single-file bundle |
+| `packaging/flatpak/twigpad` | Starts Twigpad inside the Flatpak |
+| `tools/release.py` | Builds all three and uploads them |
 
-Both use the desktop entry, AppStream metadata and MIME types in `data/` and
+All three use the desktop entry, AppStream metadata and MIME types in `data/` and
 the icon `src/twigpad/resources/twigpad.svg`. The AppImage build pins every
 download (Python, appimagetool, its runtime and the wheels) by version and
 checksum, so the same commit gives the same AppImage; it runs on Debian or
 Ubuntu, since the Hunspell and xcb libraries come from that system's packages.
 Release AppImages are built on Ubuntu 22.04, the oldest system they support.
+The Flatpak is not on Flathub: it is shared as a bundle on the GitHub releases,
+and the bundle names the Flathub repository so `flatpak install` can fetch the
+KDE runtime from it.
 
 What the release machine needs (the script stops and says what is missing):
 
 ```bash
 sudo snap install snapcraft --classic
 sudo snap install lxd && sudo lxd init --auto && sudo usermod -aG lxd $USER   # snapcraft builds in LXD
-sudo apt install curl file gh
+sudo apt install curl file gh flatpak
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.flatpak.Builder   # or: sudo apt install flatpak-builder
 snapcraft login            # once; the Snap Store login stays on this machine
 gh auth login              # once
 snapcraft register twigpad # once, to own the snap name
@@ -118,31 +126,34 @@ To make a release:
 
 ```bash
 python3 tools/release.py --dry-run                  # checks tools, logins and the tag; builds nothing
-python3 tools/release.py --channel stable           # build both, then upload after asking
+python3 tools/release.py --channel stable           # build all three, then upload after asking
 ```
 
 | Option | Effect |
 |---|---|
-| `--snap-only` / `--appimage-only` | Build and upload only one package |
+| `--snap-only` / `--appimage-only` / `--flatpak-only` | Build and upload only one package |
 | `--no-upload` | Build into `dist/` only |
 | `--upload-only` | Upload what is already in `dist/` |
-| `--channel stable\|candidate\|beta\|edge` | Snap Store channel (default `edge`); anything but `stable` also marks the GitHub release as a pre-release |
+| `--channel stable\|candidate\|beta\|edge` | Snap Store channel (default `edge`); anything but `stable` also marks a new GitHub release as a pre-release |
 | `--dry-run` | Print the checks and the commands without building or uploading |
 | `--yes` | Upload without asking first |
 
 The snap goes to the Snap Store with `snapcraft upload --release=<channel>`; the
-AppImage and its `.zsync` update file go to the GitHub release `v<version>`
-(created with `gh release create` if it does not exist yet, added to with
-`gh release upload` if it does). The AppImage goes up twice, as
-`Twigpad-<version>-x86_64.AppImage` and as `Twigpad-x86_64.AppImage`, so
+AppImage with its `.zsync` update file, and the Flatpak bundle, go to the GitHub
+release `v<version>` (created with `gh release create` if it does not exist yet,
+added to with `gh release upload` if it does; the notes of an existing release
+are left alone). Each goes up twice, under its versioned name
+(`Twigpad-<version>-x86_64.AppImage`, `Twigpad-<version>-x86_64.flatpak`) and
+under a fixed one (`Twigpad-x86_64.AppImage`, `Twigpad-x86_64.flatpak`), so
 <https://github.com/rishabh3354/twigpad/releases/latest/download/Twigpad-x86_64.AppImage>
-always downloads the newest full release (GitHub's "latest" skips pre-releases,
-so release AppImages with `--channel stable`). No credentials are kept in the
+and the same link for `Twigpad-x86_64.flatpak` always download the newest full
+release (GitHub's "latest" skips pre-releases, so release with `--channel stable`). No credentials are kept in the
 repository: the script uses the `snapcraft login` and `gh auth` logins of the
 machine it runs on.
 
-To build one package by hand: `snapcraft pack` in the repository root, or
-`packaging/appimage/build-appimage.sh` (output in `dist/`).
+To build one package by hand: `snapcraft pack` in the repository root,
+`packaging/appimage/build-appimage.sh` or `packaging/flatpak/build-flatpak.sh`
+(output in `dist/`; the Flatpak build keeps its work files in `build/flatpak/`).
 
 ## Layout
 
@@ -155,7 +166,7 @@ To build one package by hand: `snapcraft pack` in the repository root, or
 | `src/twigpad/resources/` | Files shipped inside the package (app icon, translations in `i18n/`) |
 | `tools/` | Developer scripts (`i18n_strings.py` checks the translations, `store_screenshots.py` makes the store screenshots, `release.py` builds and publishes the packages) |
 | `data/` | Desktop integration: `.desktop` entry, AppStream metadata, MIME type |
-| `snap/`, `packaging/appimage/` | Snap and AppImage recipes |
+| `snap/`, `packaging/appimage/`, `packaging/flatpak/` | Snap, AppImage and Flatpak recipes |
 | `docs/` | User guide and file format notes |
 | `tests/` | Unit tests and sample files |
 
