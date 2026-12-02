@@ -53,8 +53,9 @@ keyboard, and who want their notes to still open in twenty years.
 - **Your notes in one file.** A notebook is a single `.hjt` file (plain text) or `.twig` file (with formatting and pictures): easy to back up, sync and keep for decades.
 - **Recovers damaged files.** Opens backup copies (`.bak`, `.hjt~`), zipped backups and damaged or truncated files, and saves everything it can.
 - **Merge notebooks.** Combine several files or old backups into one tree.
-- **Safe by default.** Keeps a backup copy when you save, writes files atomically, recovers unsaved changes after a crash or power cut, optional auto-save.
-- **Export and print.** Export a note, a branch or the whole notebook as a text outline or an HTML web page, save a branch as its own file, or print it.
+- **Safe by default.** Keeps a backup copy when you save, writes files atomically and recovers unsaved changes after a crash or power cut. A **Not saved** box in the status bar shows when you have unsaved changes; click it to save.
+- **Auto-save your way.** Every 5 minutes, save the file itself, or keep your changes in a separate backup copy (`notes-copy.hjt`) that is also written when you close, so your file only changes when you save.
+- **Export and print.** Export a note, a branch or the whole notebook as a text outline or an HTML web page, save a branch as its own file, or print it in one or two columns per page, with a font size for paper that's separate from the editor's.
 - **Import.** Text files (several at once), CSV files (a note per row), other tree files and backups.
 - **Clean up pasted text.** UPPERCASE, lowercase, and removing indentation, quote marks and hard line breaks from pasted email.
 - **Collect snippets.** Automatic Paste adds everything you copy in other programs to the current note.
