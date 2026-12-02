@@ -7,6 +7,9 @@
     python3 tools/release.py --channel beta      # build all three, upload the snap to beta and
                                                  # the AppImage and Flatpak to the GitHub release v<version>
     python3 tools/release.py --appimage-only     # only the AppImage (--snap-only, --flatpak-only)
+    python3 tools/release.py --no-snap --channel stable
+                                                 # the AppImage and Flatpak only, when the snap
+                                                 # is built elsewhere (Launchpad)
     python3 tools/release.py --upload-only       # upload what is already in dist/
 
 The version comes from ``twigpad.__version__`` (``src/twigpad/__init__.py``,
@@ -89,7 +92,7 @@ class Release:
         self.appimage_file = os.path.join(DIST, f"Twigpad-{self.version}-x86_64.AppImage")
         self.flatpak_file = os.path.join(DIST, f"Twigpad-{self.version}-x86_64.flatpak")
         only = args.snap_only or args.appimage_only or args.flatpak_only
-        self.do_snap = args.snap_only or not only
+        self.do_snap = (args.snap_only or not only) and not args.no_snap
         self.do_appimage = args.appimage_only or not only
         self.do_flatpak = args.flatpak_only or not only
         self.do_github = self.do_appimage or self.do_flatpak
@@ -314,8 +317,8 @@ class Release:
                          f"(the same file). Install it with `flatpak install --user {FLATPAK_LATEST}`; "
                          "Flatpak fetches the KDE runtime from Flathub. "
                          f"{FLATPAK_LATEST_URL} always gives the newest release.")
-        if self.do_snap:
-            lines.append(f"- **Snap:** `sudo snap install {SNAP_NAME}`")
+        # The snap is listed even when it is built elsewhere (--no-snap, Launchpad).
+        lines.append(f"- **Snap:** `sudo snap install {SNAP_NAME}`")
         return "\n".join(lines)
 
     def upload_github(self) -> None:
@@ -388,6 +391,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     steps = p.add_mutually_exclusive_group()
     steps.add_argument("--no-upload", action="store_true", help="build, but do not upload")
     steps.add_argument("--upload-only", action="store_true", help="upload what is already in dist/")
+    p.add_argument("--no-snap", action="store_true",
+                   help="skip the snap (built elsewhere, e.g. Launchpad); build and upload the AppImage and Flatpak")
     p.add_argument("--channel", choices=CHANNELS, default="edge",
                    help="Snap Store channel to release to (default: edge). Anything but stable "
                         "also marks a new GitHub release as a pre-release.")
@@ -395,7 +400,10 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
                    help="check tools and logins and print the commands, without building or uploading")
     p.add_argument("--yes", action="store_true", help="upload without asking first")
     p.add_argument("--allow-dirty", action="store_true", help="upload even with uncommitted changes")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.no_snap and args.snap_only:
+        p.error("--no-snap and --snap-only leave nothing to do")
+    return args
 
 
 def main(argv: Optional[List[str]] = None) -> int:
