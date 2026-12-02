@@ -6,6 +6,30 @@ All notable changes to Twigpad are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+### Added
+- A **Not saved** box in the status bar while there are unsaved changes;
+  clicking it saves the file.
+- Options → Auto-save a Backup Copy: every 5 minutes and on close, unsaved
+  changes are written to `<name>-copy.hjt` (or `.twig`) next to the file,
+  without touching the file itself.
+- Print preview: a font size for printing, separate from the editor's, and
+  one or two columns per page.
+- A Flatpak bundle on the GitHub releases page, next to the AppImage. Both
+  have a permanent "latest" download link.
+
+### Changed
+- Help → Support the Developer now opens
+  https://www.paypal.com/paypalme/rishabh3354/5.
+- The snap is built for amd64 (64-bit PC) only.
+
+### Fixed
+- The tree background colour (View → Colours) now fills the whole tree, with
+  or without the classic tree look.
+
+## [0.1.0] - 2026-11-17
+
 ### Added
 - Two-pane window: tree of nodes on the left, plain-text article on the right.
 - Open and save `.hjt` tree files, including old-format files, Windows-encoded

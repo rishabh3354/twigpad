@@ -107,6 +107,17 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.2.0" date="2026-12-02">
+      <url type="details">https://github.com/rishabh3354/twigpad/releases/tag/v0.2.0</url>
+      <description>
+        <ul>
+          <li>A “Not saved” box in the status bar; click it to save</li>
+          <li>Optional backup copy of unsaved changes every 5 minutes and on close</li>
+          <li>Printing: its own font size, and one or two columns per page</li>
+          <li>The tree background colour now fills the whole tree</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-17">
       <url type="details">https://github.com/rishabh3354/twigpad/releases/tag/v0.1.0</url>
     </release>
