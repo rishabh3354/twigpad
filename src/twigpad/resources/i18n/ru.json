@@ -817,5 +817,16 @@
  "Information": "Информация",
  "Heart": "Сердце",
  "Bookmark": "Закладка",
- "Idea": "Идея"
+ "Idea": "Идея",
+ "Not saved": "Не сохранено",
+ "This file has changes that are not saved. Click to save them (Ctrl+S).": "В этом файле есть несохранённые изменения. Нажмите, чтобы сохранить их (Ctrl+S).",
+ "Unsaved changes go to a second file next to yours; the file itself changes only when you save": "Несохранённые изменения записываются во второй файл рядом с вашим; сам файл меняется только при сохранении",
+ "Auto-save a Backup &Copy (name-copy.hjt) Every {AUTOSAVE_MINUTES} Minutes and on Close": "Сохранять резервную &копию (name-copy.hjt) каждые {AUTOSAVE_MINUTES} минут и при закрытии",
+ "Backup copy saved to {path} at {when}": "Резервная копия сохранена в {path} в {when}",
+ "Could not write the backup copy: {exc}": "Не удалось записать резервную копию: {exc}",
+ "Font size:": "Размер шрифта:",
+ "Columns:": "Столбцы:",
+ "One": "Один",
+ "Two": "Два",
+ "Print Options": "Параметры печати"
 }

@@ -84,7 +84,7 @@ class ThemeTests(unittest.TestCase):
     def test_help_menu_links(self):
         self.win.act_donate.trigger()
         self.win.act_developer.trigger()
-        self.assertEqual(self.opened, ["https://paypal.me/TechRishabh/10",
+        self.assertEqual(self.opened, ["https://www.paypal.com/paypalme/rishabh3354/5",
                                        "https://warlordsoftwares.com/rishabh-bhardwaj/"])
         help_menu = next(a.menu() for a in self.win.menuBar().actions() if a.text() == "&Help")
         self.assertIn(self.win.act_more_apps, help_menu.actions())

@@ -428,10 +428,83 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(self.win.recent_files()[0], os.path.abspath(self.sample))
 
     def test_autosave(self):
+        self.win.act_autosave.setChecked(True)
         self.win.editor.setPlainText("typed")
         self.win.autosave()
         self.assertFalse(self.win.isWindowModified())
         self.assertEqual(hjt.load(self.sample).top_nodes[0].text, "typed")
+
+    def test_unsaved_marker_shows_and_saves(self):
+        self.assertTrue(self.win.unsaved_button.isHidden())
+        self.win.editor.setPlainText("typed")
+        self.assertFalse(self.win.unsaved_button.isHidden())
+        self.win.unsaved_button.click()
+        self.assertFalse(self.win.isWindowModified())
+        self.assertTrue(self.win.unsaved_button.isHidden())
+        self.assertEqual(hjt.load(self.sample).top_nodes[0].text, "typed")
+
+    def test_autosave_backup_copy(self):
+        copy = os.path.join(self.dir, "notes-copy.hjt")
+        with open(self.sample, "rb") as fh:
+            original = fh.read()
+        self.win.act_autosave_copy.setChecked(True)
+        self.win.set_autosave_copy(True)
+        self.assertTrue(self.win.autosave_timer.isActive())
+        self.win.autosave()
+        self.assertFalse(os.path.exists(copy))          # nothing changed yet
+        self.win.editor.setPlainText("typed")
+        self.win.autosave()
+        self.assertEqual(hjt.load(copy).top_nodes[0].text, "typed")
+        with open(self.sample, "rb") as fh:
+            self.assertEqual(fh.read(), original)      # the file itself is untouched
+        self.assertTrue(self.win.isWindowModified())
+        self.win.editor.setPlainText("typed again")
+        self.win.write_copy()
+        self.assertEqual(hjt.load(copy).top_nodes[0].text, "typed again")
+
+    def test_tree_background_fills_the_tree(self):
+        for classic in (True, False):
+            self.win.set_classic_tree(classic)
+            self.win.set_pane_color("tree_bg", "#ff0000")
+            self.assertEqual(self.tree.viewport().palette().color(self.tree.viewport().backgroundRole()).name(),
+                             "#ff0000")
+        self.win.set_pane_color("tree_bg", "")
+        self.assertNotEqual(self.tree.viewport().palette().color(self.tree.viewport().backgroundRole()).name(),
+                            "#ff0000")
+
+    def test_print_columns_and_font_size(self):
+        from PyQt5.QtPrintSupport import QPrinter
+        self.win.editor.setPlainText("\n".join(f"Line {i}" for i in range(400)))
+
+        def sheets(columns, size):
+            self.win.settings.setValue("print/columns", columns)
+            self.win.settings.setValue("print/font_size", size)
+            printer = QPrinter(QPrinter.HighResolution)
+            printer.setOutputFormat(QPrinter.PdfFormat)
+            printer.setOutputFileName(os.path.join(self.dir, "out.pdf"))
+            return self.win.print_to(printer, "all")
+        one, two, small = sheets(1, 10), sheets(2, 10), sheets(1, 6)
+        self.assertGreater(one, 2)
+        self.assertLess(two, one)
+        self.assertLess(small, one)
+        self.assertEqual(self.win.print_font().pointSizeF(), 6)
+
+    def test_print_preview_options(self):
+        from PyQt5.QtPrintSupport import QPrinter, QPrintPreviewDialog
+        from PyQt5.QtWidgets import QComboBox, QDoubleSpinBox
+        from twigpad.ui import printing
+        printer = QPrinter(QPrinter.HighResolution)
+        dlg = QPrintPreviewDialog(printer, self.win)
+        dlg.paintRequested.connect(lambda p: self.win.print_to(p, "all"))
+        options = printing.add_options(dlg, 10.0, 1)
+        self.assertIsNotNone(options)
+        options.changed.connect(self.win._remember_print_options)
+        gc.collect()           # the options must survive garbage collection
+        dlg.findChild(QDoubleSpinBox, "print-font-size").setValue(8)
+        dlg.findChild(QComboBox, "print-columns").setCurrentIndex(1)
+        self.assertEqual(self.win.print_font().pointSizeF(), 8)
+        self.assertEqual(self.win.print_columns(), 2)
+        dlg.deleteLater()
 
     def test_insert_date_and_sort(self):
         from PyQt5.QtCore import QDate

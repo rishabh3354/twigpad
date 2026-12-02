@@ -13,14 +13,14 @@ from PyQt5.QtCore import (
     QTimer, QUrl,
 )
 from PyQt5.QtGui import (
-    QColor, QDesktopServices, QPalette, QFont, QIcon, QImage, QKeySequence, QPixmap, QTextBlockFormat,
-    QTextCharFormat, QTextCursor, QTextDocument, QTextLength, QTextListFormat, QTextTableFormat,
+    QColor, QDesktopServices, QPalette, QFont, QIcon, QKeySequence, QPixmap, QTextBlockFormat,
+    QTextCharFormat, QTextCursor, QTextLength, QTextListFormat, QTextTableFormat,
 )
 from PyQt5.QtWidgets import (
     QAbstractItemView, QAction, QActionGroup, QApplication, QColorDialog, QDialog,
     QDialogButtonBox, QFileDialog, QFontDialog, QFormLayout, QLabel, QLineEdit,
     QMainWindow, QMenu, QSplitter, QStyle, QSystemTrayIcon, QTabBar, QTextEdit,
-    QVBoxLayout, QWidget,
+    QToolButton, QVBoxLayout, QWidget,
 )
 
 from .. import (
@@ -28,7 +28,7 @@ from .. import (
     tags, textfmt, twig,
 )
 from ..model import Document, Node
-from . import fonts, icons, iconset, popups, theme, treestyle, treeundo
+from . import fonts, icons, iconset, popups, printing, theme, treestyle, treeundo
 from .editor import ArticleEdit, heading_format
 from .finddialog import FindDialog
 from .treesearch import TreeSearchDialog
@@ -98,6 +98,7 @@ class MainWindow(QMainWindow):
     def __init__(self, settings: Optional[QSettings] = None):
         self._recovery_id = recovery.new_id()   # this window's crash-recovery copy
         self._recovery_dirty = False              # changed since the last copy was written
+        self._copy_dirty = False                  # changed since the last "-copy" backup was written
         super().__init__()
         self.settings = settings or QSettings(APP_ID, APP_ID)
         self.path: Optional[str] = None       # where Save writes; None = ask
@@ -570,6 +571,11 @@ class MainWindow(QMainWindow):
             lambda on: self.settings.setValue("options/backup", on), checkable=True)
         self.act_autosave = self._action(tr("&Auto-save Every {AUTOSAVE_MINUTES} Minutes").format(AUTOSAVE_MINUTES=AUTOSAVE_MINUTES),
                                          self.set_autosave, checkable=True)
+        self.act_autosave_copy = self._action(
+            tr("Auto-save a Backup &Copy (name-copy.hjt) Every {AUTOSAVE_MINUTES} Minutes and on Close").format(
+                AUTOSAVE_MINUTES=AUTOSAVE_MINUTES),
+            self.set_autosave_copy, checkable=True,
+            tip=tr("Unsaved changes go to a second file next to yours; the file itself changes only when you save"))
         self.act_auto_paste = self._action(
             tr("Automatic &Paste"), self.set_auto_paste, checkable=True,
             tip=tr("Text copied in other programs is added to the current article"))
@@ -744,7 +750,7 @@ class MainWindow(QMainWindow):
         sub = m.addMenu(tr("When &Closing With Unsaved Changes"))
         sub.addActions(list(self.act_close_modes.values()))
         m.addSeparator()
-        m.addActions([self.act_backup, self.act_autosave])
+        m.addActions([self.act_backup, self.act_autosave, self.act_autosave_copy])
         m.addSeparator()
         m.addActions([self.act_tab_switch, self.act_tray_minimize, self.act_portable])
         m.addSeparator()
@@ -828,7 +834,6 @@ class MainWindow(QMainWindow):
         Tree Edit, View and Navigate, plus an Extras toolbar (off at first)
         for Twigpad's own commands. Right-click the toolbar area or use
         View > Toolbars to show or hide them; drag a handle to move one."""
-        from PyQt5.QtWidgets import QToolButton
         S = QStyle
         self.act_options = QAction(icons.themed_drawn("preferences-system", icons.wrench), tr("Options"), self)
         self.act_options.setToolTip(tr("Options"))
@@ -977,6 +982,20 @@ class MainWindow(QMainWindow):
         self.words_label = QLabel()
         self.crypto_label = QLabel(" " + tr("Password protected") + " ")
         self.crypto_label.setVisible(False)
+        # A coloured box that shows while there are unsaved changes; a click saves.
+        self.unsaved_button = QToolButton()
+        self.unsaved_button.setObjectName("unsaved-marker")
+        self.unsaved_button.setText(tr("Not saved"))
+        self.unsaved_button.setToolTip(tr("This file has changes that are not saved. Click to save them (Ctrl+S)."))
+        self.unsaved_button.setCursor(Qt.PointingHandCursor)
+        self.unsaved_button.setAutoRaise(False)
+        self.unsaved_button.setStyleSheet(
+            "QToolButton#unsaved-marker { background: #e8a33d; color: #1d1d1d; border: 1px solid #c4852a;"
+            " border-radius: 3px; padding: 0px 8px; font-weight: 600; }"
+            "QToolButton#unsaved-marker:hover { background: #f0b75c; }")
+        self.unsaved_button.clicked.connect(self.save)
+        self.unsaved_button.setVisible(self.isWindowModified())
+        sb.addPermanentWidget(self.unsaved_button)
         sb.addPermanentWidget(self.crypto_label)
         sb.addPermanentWidget(self.read_only_label)
         sb.addPermanentWidget(self.words_label)
@@ -1029,7 +1048,9 @@ class MainWindow(QMainWindow):
         self._theme_changed()
         self.act_backup.setChecked(s.value("options/backup", True, type=bool))
         self.act_autosave.setChecked(s.value("options/autosave", False, type=bool))
+        self.act_autosave_copy.setChecked(s.value("options/autosave_copy", False, type=bool))
         self.set_autosave(self.act_autosave.isChecked())
+        self.set_autosave_copy(self.act_autosave_copy.isChecked())
         langs = spell.available_languages()
         lang = s.value("spell/language", "", type=str)
         if lang not in langs:
@@ -1283,8 +1304,12 @@ class MainWindow(QMainWindow):
 
     def setWindowModified(self, on: bool) -> None:
         super().setWindowModified(on)
+        marker = getattr(self, "unsaved_button", None)
+        if marker is not None:
+            marker.setVisible(on)
         if on:
             self._recovery_dirty = True
+            self._copy_dirty = True
         else:   # saved, or a new or freshly opened file: no recovery copy needed
             self._recovery_dirty = False
             self._drop_recovery()
@@ -2761,6 +2786,9 @@ class MainWindow(QMainWindow):
                 if colors[key] and QColor(colors[key]).isValid():
                     pal.setColor(role, QColor(colors[key]))
             widget.setPalette(pal)
+            # The app style sheet gives the viewport (the area behind the rows
+            # or the text) a palette of its own, so the colours go there too.
+            widget.viewport().setPalette(pal)
             widget.viewport().update()
 
     def set_pane_color(self, key: str, color: str) -> None:
@@ -3085,6 +3113,7 @@ class MainWindow(QMainWindow):
         self._show_item(self.tree.currentItem())
         self.info_timer.start()
         self._backed_up_path = None
+        self._copy_dirty = False      # a freshly opened file needs no backup copy yet
         if self._find_dialog is not None:
             self._find_dialog.last_match = None
         if self._tree_search is not None:
@@ -3419,25 +3448,43 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(tr("Exported to {path}").format(path=path), 5000)
         return True
 
+    def print_font(self) -> QFont:
+        """The font for printing: the editor's font at the print size
+        (Print Preview > Font size), which is kept apart from the editor's."""
+        font = QFont(self._base_font("editor"))
+        base = font.pointSizeF() if font.pointSizeF() > 0 else 10.0
+        size = self.settings.value("print/font_size", base, type=float)
+        font.setPointSizeF(min(printing.MAX_PT, max(printing.MIN_PT, size)))
+        return font
+
+    def print_columns(self) -> int:
+        n = self.settings.value("print/columns", 1, type=int)
+        return n if n in printing.COLUMN_CHOICES else 1
+
+    def print_to(self, printer, scope: str = "branch") -> int:
+        """Paint the nodes on ``printer`` with the print font and columns."""
+        document = printing.make_document(export.outline_html(self._nodes_for(scope)), self.print_font(),
+                                          self.editor.images, twig.IMAGE_SCHEME)
+        return printing.render(printer, document, self.print_columns())
+
+    def _remember_print_options(self, size: float, columns: int) -> None:
+        self.settings.setValue("print/font_size", size)
+        self.settings.setValue("print/columns", columns)
+
     def print_nodes(self, scope: str = "branch") -> None:
         """Print preview of the selected node ('node'), its branch ('branch')
-        or the whole file ('all')."""
-        from PyQt5.QtGui import QTextDocument
+        or the whole file ('all'). The preview's toolbar sets the font size
+        and the number of columns for printing."""
         from PyQt5.QtPrintSupport import QPrinter, QPrintPreviewDialog
 
-        nodes = self._nodes_for(scope)
-        document = QTextDocument()
-        document.setDefaultFont(self.editor.font())
-        for name, data in self.editor.images.items():
-            image = QImage()
-            if image.loadFromData(data):
-                document.addResource(QTextDocument.ImageResource, QUrl(f"{twig.IMAGE_SCHEME}:{name}"), image)
-        document.setHtml(export.outline_html(nodes))
         printer = QPrinter(QPrinter.HighResolution)
         preview = QPrintPreviewDialog(printer, self)
         preview.setWindowTitle(tr("Print Preview"))
-        preview.paintRequested.connect(document.print_)
-        preview.resize(900, 700)
+        preview.paintRequested.connect(lambda p: self.print_to(p, scope))
+        options = printing.add_options(preview, self.print_font().pointSizeF(), self.print_columns())
+        if options is not None:
+            options.changed.connect(self._remember_print_options)
+        preview.resize(1000, 720)
         preview.exec_()
 
     def save(self) -> bool:
@@ -3570,15 +3617,58 @@ class MainWindow(QMainWindow):
 
     def set_autosave(self, on: bool) -> None:
         self.settings.setValue("options/autosave", on)
-        if on:
-            self.autosave_timer.start()
+        self._update_autosave_timer()
+
+    def set_autosave_copy(self, on: bool) -> None:
+        self.settings.setValue("options/autosave_copy", on)
+        self._update_autosave_timer()
+
+    def _update_autosave_timer(self) -> None:
+        if self.act_autosave.isChecked() or self.act_autosave_copy.isChecked():
+            if not self.autosave_timer.isActive():
+                self.autosave_timer.start()
         else:
             self.autosave_timer.stop()
 
     def autosave(self) -> None:
         self._commit_editor()
-        if self.path and self.isWindowModified() and not self.read_only:
+        if self.act_autosave_copy.isChecked():
+            self.write_copy()
+        if self.act_autosave.isChecked() and self.path and self.isWindowModified() and not self.read_only:
             self._write(self.path, quiet=True)
+
+    def copy_path(self, doc: Optional[Document] = None) -> str:
+        """Where the backup copy goes: ``notes.hjt`` -> ``notes-copy.hjt``.
+        A .hjt file with formatting that .hjt can't hold gets a .twig copy,
+        so the copy loses nothing."""
+        root, ext = os.path.splitext(self.path)
+        if (doc is not None and ext.lower() != ".twig" and doc.needs_twig()
+                and self._plain_ok_path != self.path):
+            ext = ".twig"
+        return f"{root}-copy{ext or '.hjt'}"
+
+    def write_copy(self) -> bool:
+        """Write the open file as it is now to its backup copy, if it changed
+        since the last copy. The file itself is not touched. Password-protected
+        files stay encrypted in the copy."""
+        if not (self.path and self._copy_dirty):
+            return False
+        doc = self._current_document()
+        path = self.copy_path(doc)
+        try:
+            if path.lower().endswith(".twig"):
+                twig.save(doc, path)
+            else:
+                for node, _level in doc.walk():
+                    node.text = node.text.replace("\ufffc", "")   # picture placeholders
+                hjt.save(doc, path, self.encoding)
+        except (OSError, ValueError) as exc:
+            self.statusBar().showMessage(tr("Could not write the backup copy: {exc}").format(exc=exc), 10000)
+            return False
+        self._copy_dirty = False
+        when = QLocale().toString(QDateTime.currentDateTime().time(), QLocale.ShortFormat)
+        self.statusBar().showMessage(tr("Backup copy saved to {path} at {when}").format(path=path, when=when), 5000)
+        return True
 
     # ================================================================ misc
 
@@ -3842,6 +3932,9 @@ class MainWindow(QMainWindow):
         return True
 
     def closeEvent(self, event) -> None:
+        if self.act_autosave_copy.isChecked():
+            self._commit_editor()
+            self.write_copy()      # before asking, so the copy has the latest changes
         if self._ok_to_close():
             self._watch(None)
             self.disk_timer.stop()

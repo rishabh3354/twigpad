@@ -783,5 +783,16 @@
  "Information": "情報",
  "Heart": "ハート",
  "Bookmark": "しおり",
- "Idea": "アイデア"
+ "Idea": "アイデア",
+ "Not saved": "未保存",
+ "This file has changes that are not saved. Click to save them (Ctrl+S).": "このファイルには保存されていない変更があります。クリックして保存します (Ctrl+S)。",
+ "Unsaved changes go to a second file next to yours; the file itself changes only when you save": "未保存の変更は元のファイルの隣にある別のファイルに書き込まれます。元のファイルは保存したときだけ変更されます",
+ "Auto-save a Backup &Copy (name-copy.hjt) Every {AUTOSAVE_MINUTES} Minutes and on Close": "{AUTOSAVE_MINUTES} 分ごとと終了時にバックアップコピー (name-copy.hjt) を自動保存(&C)",
+ "Backup copy saved to {path} at {when}": "{when} にバックアップコピーを {path} に保存しました",
+ "Could not write the backup copy: {exc}": "バックアップコピーを書き込めませんでした: {exc}",
+ "Font size:": "フォントサイズ:",
+ "Columns:": "段組み:",
+ "One": "1 段",
+ "Two": "2 段",
+ "Print Options": "印刷オプション"
 }

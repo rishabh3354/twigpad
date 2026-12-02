@@ -166,6 +166,9 @@ if it should stay private.
   matter: `#Todo` and `#todo` are the same tag.
 - **Backlinks**: **View → Panels → Backlinks** (Ctrl+Shift+B) lists the notes
   that link to the selected one with a `[node://…]` link.
+- **Unsaved changes**: while the file has changes that are not saved, the
+  window title shows `*` and the status bar shows an orange **Not saved**
+  box. Click the box (or press Ctrl+S) to save; the box then goes away.
 - **Word count**: the status bar shows the words in the article, or in the
   selection. **Edit → Word Count** also counts the note with its subnotes and
   the whole file.
@@ -309,7 +312,9 @@ expressions. **Find All** lists every match; click one to jump to it.
   file; **as Twigpad File** saves it as `.twig` with its formatting (and the
   same password, if the file has one).
 - **File → Print** shows a print preview of the selected branch, the selected
-  node only, or the whole file.
+  node only, or the whole file. The row under the preview's toolbar sets the
+  **Font size** for paper (separate from the editor's) and prints in **One** or
+  **Two** columns per page. Both are remembered for next time.
 - **File → Read Only** protects the file from changes. Files you don't have
   permission to change are opened read only; **Save** then asks for a new name.
 - **File → Minimize to Tray** (Ctrl+M) hides the window to the system tray;
@@ -361,7 +366,8 @@ Flatpak) set this up when they are installed.
 | At Startup: Reopen the Last File, Ask Whether to Reopen It, Show the Quick Start Window (new file, open, or a recent file), or Start With a New File | Reopen |
 | When Closing With Unsaved Changes: Ask Whether to Save, Save Automatically, or Don't Save | Ask |
 | Keep a backup copy (`<file>.hjt.bak`) when saving: the file as it was when you opened it | On |
-| Auto-save every 5 minutes | Off |
+| Auto-save every 5 minutes: saves the file itself | Off |
+| Auto-save a backup copy every 5 minutes and on close: unsaved changes go to a second file next to yours (`notes.hjt` → `notes-copy.hjt`; a `.hjt` file with formatting gets a `.twig` copy so nothing is lost). Your file only changes when you save | Off |
 | Automatic Paste: text you copy in other programs is added to the end of the current article (for collecting snippets) | Off, not remembered |
 | Use Tab to Switch Between Tree and Article: Tab switches panes and Ctrl+Tab types a tab in the article | Off |
 | Minimize to Tray Instead of the Taskbar | Off |

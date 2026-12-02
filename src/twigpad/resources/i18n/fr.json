@@ -800,5 +800,16 @@
  "Information": "Information",
  "Heart": "Cœur",
  "Bookmark": "Signet",
- "Idea": "Idée"
+ "Idea": "Idée",
+ "Not saved": "Non enregistré",
+ "This file has changes that are not saved. Click to save them (Ctrl+S).": "Ce fichier contient des modifications non enregistrées. Cliquez pour les enregistrer (Ctrl+S).",
+ "Unsaved changes go to a second file next to yours; the file itself changes only when you save": "Les modifications non enregistrées vont dans un second fichier à côté du vôtre ; le fichier lui-même ne change que lorsque vous enregistrez",
+ "Auto-save a Backup &Copy (name-copy.hjt) Every {AUTOSAVE_MINUTES} Minutes and on Close": "Enregistrer une &copie de sauvegarde (name-copy.hjt) toutes les {AUTOSAVE_MINUTES} minutes et à la fermeture",
+ "Backup copy saved to {path} at {when}": "Copie de sauvegarde enregistrée dans {path} à {when}",
+ "Could not write the backup copy: {exc}": "Impossible d’écrire la copie de sauvegarde : {exc}",
+ "Font size:": "Taille de police :",
+ "Columns:": "Colonnes :",
+ "One": "Une",
+ "Two": "Deux",
+ "Print Options": "Options d’impression"
 }

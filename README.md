@@ -312,7 +312,7 @@ Twigpad is free and made by [Rishabh Bhardwaj](https://warlordsoftwares.com/rish
 [Warlord Softwares](https://warlordsoftwares.com/). If it saves you time, you can support its
 development with a donation:
 
-**[Donate with PayPal](https://paypal.me/TechRishabh/10)**
+**[Donate with PayPal](https://www.paypal.com/paypalme/rishabh3354/5)**
 
 ## More apps by the developer
 

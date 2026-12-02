@@ -783,5 +783,16 @@
  "Information": "信息",
  "Heart": "爱心",
  "Bookmark": "书签",
- "Idea": "想法"
+ "Idea": "想法",
+ "Not saved": "未保存",
+ "This file has changes that are not saved. Click to save them (Ctrl+S).": "此文件有未保存的更改。单击即可保存 (Ctrl+S)。",
+ "Unsaved changes go to a second file next to yours; the file itself changes only when you save": "未保存的更改会写入您文件旁边的第二个文件；只有在您保存时文件本身才会改变",
+ "Auto-save a Backup &Copy (name-copy.hjt) Every {AUTOSAVE_MINUTES} Minutes and on Close": "每 {AUTOSAVE_MINUTES} 分钟及关闭时自动保存备份副本 (name-copy.hjt)(&C)",
+ "Backup copy saved to {path} at {when}": "已于 {when} 将备份副本保存到 {path}",
+ "Could not write the backup copy: {exc}": "无法写入备份副本：{exc}",
+ "Font size:": "字号：",
+ "Columns:": "分栏：",
+ "One": "一栏",
+ "Two": "两栏",
+ "Print Options": "打印选项"
 }

@@ -800,5 +800,16 @@
  "Information": "Informazione",
  "Heart": "Cuore",
  "Bookmark": "Segnalibro",
- "Idea": "Idea"
+ "Idea": "Idea",
+ "Not saved": "Non salvato",
+ "This file has changes that are not saved. Click to save them (Ctrl+S).": "Questo file ha modifiche non salvate. Fai clic per salvarle (Ctrl+S).",
+ "Unsaved changes go to a second file next to yours; the file itself changes only when you save": "Le modifiche non salvate vanno in un secondo file accanto al tuo; il file stesso cambia solo quando salvi",
+ "Auto-save a Backup &Copy (name-copy.hjt) Every {AUTOSAVE_MINUTES} Minutes and on Close": "Salva una &copia di backup (name-copy.hjt) ogni {AUTOSAVE_MINUTES} minuti e alla chiusura",
+ "Backup copy saved to {path} at {when}": "Copia di backup salvata in {path} alle {when}",
+ "Could not write the backup copy: {exc}": "Impossibile scrivere la copia di backup: {exc}",
+ "Font size:": "Dimensione carattere:",
+ "Columns:": "Colonne:",
+ "One": "Una",
+ "Two": "Due",
+ "Print Options": "Opzioni di stampa"
 }
