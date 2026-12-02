@@ -5,7 +5,7 @@
 <h1 align="center">Twigpad</h1>
 
 <p align="center">
-  <b>A fast, free hierarchical notes editor and outliner for Linux.</b><br>
+  <b>A free hierarchical notes editor and outliner for Linux.</b><br>
   Organize notes in a tree, read and write them beside it, keep everything in one plain-text file.
 </p>
 
@@ -19,14 +19,14 @@
   <img src="docs/screenshots/store/01-notes-in-a-tree.png" alt="Twigpad main window: a tree of notes with icons on the left and a formatted note with headings, a list and a table on the right" width="840">
 </p>
 
-Twigpad is a **two-pane notes organizer**: a tree of notes on the left, the text
+Twigpad is a two-pane notes organizer: a tree of notes on the left, the text
 of the selected note on the right. Nest notes as deep as you like, move whole
 branches around, and search everything at once. It works offline, needs no
 account, and saves your whole notebook as a single `.hjt` file you can back up,
 sync or open anywhere.
 
-It is made for people who like a classic, keyboard-driven tree notepad: quick
-to start, simple to use, and built to last.
+It is for people who like a classic tree notepad they can drive from the
+keyboard, and who want their notes to still open in twenty years.
 
 ## Contents
 
@@ -51,11 +51,11 @@ to start, simple to use, and built to last.
 - **Branch clipboard.** Cut, copy and paste a note with all its subnotes, also between windows.
 - **Links.** Link to websites, email addresses, files and other notes (`[node://…]`); <kbd>Ctrl</kbd>+<kbd>H</kbd> or <kbd>Ctrl</kbd>+click opens them.
 - **Your notes in one file.** A notebook is a single `.hjt` file (plain text) or `.twig` file (with formatting and pictures): easy to back up, sync and keep for decades.
-- **Recovers what others can't.** Opens backup copies (`.bak`, `.hjt~`), zipped backups and damaged or truncated files, and saves everything it can.
+- **Recovers damaged files.** Opens backup copies (`.bak`, `.hjt~`), zipped backups and damaged or truncated files, and saves everything it can.
 - **Merge notebooks.** Combine several files or old backups into one tree.
 - **Safe by default.** Keeps a backup copy when you save, writes files atomically, recovers unsaved changes after a crash or power cut, optional auto-save.
 - **Export and print.** Export a note, a branch or the whole notebook as a text outline or an HTML web page, save a branch as its own file, or print it.
-- **Import anything.** Text files (several at once), CSV files (a note per row), other tree files and backups.
+- **Import.** Text files (several at once), CSV files (a note per row), other tree files and backups.
 - **Clean up pasted text.** UPPERCASE, lowercase, and removing indentation, quote marks and hard line breaks from pasted email.
 - **Collect snippets.** Automatic Paste adds everything you copy in other programs to the current note.
 - **Formatted notes and pictures.** Bold, colours, headings, lists, tables and pictures, plus icons and colours for notes.
@@ -67,11 +67,11 @@ to start, simple to use, and built to last.
 - **Safe with other programs.** Warns when the file is changed by another program or a sync tool.
 - **Read-only mode, tray and portable mode.** Protect a file from changes, hide to the system tray with <kbd>Ctrl</kbd>+<kbd>M</kbd>, and keep settings on a USB stick.
 - **In your language.** Menus and windows in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Simplified Chinese and Japanese; follows your desktop's language automatically (View → Language).
-- **Light and dark themes.** A clean light theme and an easy-on-the-eyes dark theme, or follow your desktop automatically.
-- **Comfortable to read.** A clean font and slightly larger text by default; choose your own fonts and zoom the tree or the article with <kbd>Ctrl</kbd>+mouse wheel.
+- **Light and dark themes.** Pick one, or follow your desktop automatically.
+- **Readable text.** Slightly larger text by default; choose your own fonts and zoom the tree or the article with <kbd>Ctrl</kbd>+mouse wheel.
 - **Move to a new computer easily.** Back up all your notes files and settings into one `.zip`, and restore them on the new computer; files already there are left alone.
 - **Spell check in 50 languages.** Download dictionaries from inside the app with one click.
-- **Fast and light.** Starts instantly, works fully from the keyboard, runs on any Linux desktop.
+- **Fast.** Starts in a moment, works fully from the keyboard, runs on any Linux desktop.
 
 ## Screenshots
 
@@ -126,13 +126,13 @@ If you have used other two-pane outliners such as **KeyNote NF**, **NoteCase**,
 
 ## What people use it for
 
-- **Personal knowledge base** and personal wiki: everything you know, in one searchable tree
-- **Meeting notes** and project notes, one note per meeting under each project
-- **Research notes**, reading notes and writing outlines for articles, books and theses
-- **Journal** and diary, organized by year and month
-- **Recipes**, how-tos, checklists and to-do lists
-- **Code snippets**, commands and configuration notes for developers and sysadmins
-- **Personal information manager (PIM)** for contacts, accounts and reference information
+- A personal knowledge base or wiki: everything you know, in one searchable tree
+- Meeting and project notes, one note per meeting under each project
+- Research notes, reading notes and outlines for articles, books and theses
+- A journal or diary, organized by year and month
+- Recipes, how-tos, checklists and to-do lists
+- Code snippets, commands and configuration notes for developers and sysadmins
+- A personal information manager (PIM) for contacts, accounts and reference information
 
 ## Install
 
