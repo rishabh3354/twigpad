@@ -6,6 +6,8 @@ All notable changes to Twigpad are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 - Text copied from web pages, email and other programs is pasted without its
   formatting into formatted notes too (Options → Paste Text From Other

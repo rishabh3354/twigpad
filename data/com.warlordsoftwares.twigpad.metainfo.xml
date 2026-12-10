@@ -107,6 +107,16 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.3.0" date="2026-12-10">
+      <url type="details">https://github.com/rishabh3354/twigpad/releases/tag/v0.3.0</url>
+      <description>
+        <ul>
+          <li>Text from web pages and email is pasted without its formatting; Paste as Plain Text (Ctrl+Shift+V)</li>
+          <li>Highlight and Remove Highlight for selected text, like a marker pen</li>
+          <li>Sort the selected lines A–Z or Z–A</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-02">
       <url type="details">https://github.com/rishabh3354/twigpad/releases/tag/v0.2.0</url>
       <description>

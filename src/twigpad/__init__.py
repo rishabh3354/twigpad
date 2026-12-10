@@ -4,4 +4,4 @@
 APP_NAME = "Twigpad"
 APP_ID = "twigpad"                            # command, package, settings folder
 DESKTOP_ID = "com.warlordsoftwares.twigpad"  # desktop entry, icon and AppStream id
-__version__ = "0.2.0"
+__version__ = "0.3.0"
