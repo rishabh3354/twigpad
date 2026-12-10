@@ -85,6 +85,7 @@ NEW_FILE_TITLE = "Notes"
 NODE_MIME = "application/x-twigpad-notes"
 MAX_RECENT = 10
 AUTOSAVE_MINUTES = 5
+DEFAULT_MARKER = "#ffeb3b"   # Highlight's colour until another is picked
 
 
 def _and_list(words: List[str]) -> str:
@@ -309,6 +310,9 @@ class MainWindow(QMainWindow):
         self.act_goto_start = self._action(tr("Go to &Start"), lambda: self._goto(QTextCursor.Start))
         self.act_goto_end = self._action(tr("Go to &End"), lambda: self._goto(QTextCursor.End))
         self.act_paste = self._action(tr("&Paste"), e.paste, QKeySequence.Paste, context_widget=e)
+        self.act_paste_plain = self._action(tr("Paste a&s Plain Text"), self.paste_plain, "Ctrl+Shift+V",
+                                            tip=tr("Paste the copied text without its formatting"),
+                                            context_widget=e)
         self.act_select_all = self._action(tr("Select &All"), e.selectAll, QKeySequence.SelectAll,
                                            context_widget=e)
         for a, name in ((self.act_undo, tr("Undo")), (self.act_redo, tr("Redo")),
@@ -343,6 +347,10 @@ class MainWindow(QMainWindow):
         self.act_strike = rich(tr("Stri&kethrough"), lambda: self.toggle_char("strike"))
         self.act_text_color = rich(tr("Text &Colour..."), lambda: self.choose_color(False))
         self.act_highlight = rich(tr("&Highlight Colour..."), lambda: self.choose_color(True))
+        self.act_mark = rich(tr("Highlight"), self.highlight_selection,
+                             tip=tr("Highlight the selected text like a marker pen, in the last highlight colour"))
+        self.act_unmark = rich(tr("Remove Highlight"), self.remove_highlight,
+                               tip=tr("Remove the highlight from the selected text"))
         self.act_char_font = rich(tr("&Font..."), self.choose_char_font)
         self.act_bigger = rich(tr("Larger Text"), lambda: self.change_size(2), "Ctrl+Shift+.")
         self.act_smaller = rich(tr("Smaller Text"), lambda: self.change_size(-2), "Ctrl+Shift+,")
@@ -369,7 +377,8 @@ class MainWindow(QMainWindow):
         self.act_plain = rich(tr("Convert Note to &Plain Text..."), self.make_plain,
                               tip=tr("Remove all formatting and pictures from this note"))
         self.rich_actions = [self.act_bold, self.act_italic, self.act_underline, self.act_strike,
-                             self.act_text_color, self.act_highlight, self.act_char_font, self.act_bigger,
+                             self.act_text_color, self.act_highlight, self.act_mark, self.act_unmark,
+                             self.act_char_font, self.act_bigger,
                              self.act_smaller, *self.act_styles.values(), self.act_bullets,
                              self.act_numbers, *self.act_align.values(), self.act_image, self.act_table,
                              self.act_row, self.act_col, self.act_del_row, self.act_del_col, self.act_hr,
@@ -383,6 +392,10 @@ class MainWindow(QMainWindow):
         self.act_strip = self._action(tr("Remove Leading &Spaces"),
                                       lambda: self.format_text(textfmt.remove_leading_spaces),
                                       tip=tr("Remove spaces and tabs at the start of each line"))
+        self.act_sort_az = self._action(tr("Sor&t Lines A–Z"), lambda: self.sort_lines(False),
+                                        tip=tr("Sort the selected lines in alphabetical order"))
+        self.act_sort_za = self._action(tr("Sort Lines &Z–A"), lambda: self.sort_lines(True),
+                                        tip=tr("Sort the selected lines in reverse alphabetical order"))
         self.act_strip_returns = self._action(
             tr("Remove Leading Spaces and &Returns"),
             lambda: self.format_text(textfmt.remove_leading_spaces_and_returns),
@@ -576,6 +589,11 @@ class MainWindow(QMainWindow):
                 AUTOSAVE_MINUTES=AUTOSAVE_MINUTES),
             self.set_autosave_copy, checkable=True,
             tip=tr("Unsaved changes go to a second file next to yours; the file itself changes only when you save"))
+        self.act_paste_plain_others = self._action(
+            tr("Paste Text From Other Programs &Without Formatting"), self.set_paste_plain_others,
+            checkable=True,
+            tip=tr("Text copied from web pages, email and other programs is pasted as plain text; "
+                   "text copied in Twigpad keeps its formatting"))
         self.act_auto_paste = self._action(
             tr("Automatic &Paste"), self.set_auto_paste, checkable=True,
             tip=tr("Text copied in other programs is added to the current article"))
@@ -662,7 +680,7 @@ class MainWindow(QMainWindow):
         m.aboutToShow.connect(self._update_undo_actions)
         m.addActions([self.act_undo, self.act_redo])
         m.addSeparator()
-        m.addActions([self.act_cut, self.act_copy, self.act_paste, self.act_delete_text])
+        m.addActions([self.act_cut, self.act_copy, self.act_paste, self.act_paste_plain, self.act_delete_text])
         m.addSeparator()
         m.addAction(self.act_select_all)
         m.addSeparator()
@@ -679,8 +697,8 @@ class MainWindow(QMainWindow):
         m = mb.addMenu(tr("F&ormat"))
         m.addActions([self.act_bold, self.act_italic, self.act_underline, self.act_strike])
         m.addSeparator()
-        m.addActions([self.act_text_color, self.act_highlight, self.act_char_font,
-                      self.act_bigger, self.act_smaller])
+        m.addActions([self.act_text_color, self.act_highlight, self.act_mark, self.act_unmark,
+                      self.act_char_font, self.act_bigger, self.act_smaller])
         sub = m.addMenu(tr("Paragraph &Style"))
         sub.addActions(list(self.act_styles.values()))
         sub = m.addMenu(tr("&Alignment"))
@@ -696,6 +714,7 @@ class MainWindow(QMainWindow):
         m.addActions([self.act_clear_fmt, self.act_plain])
         m.addSeparator()
         m.addActions([self.act_upper, self.act_lower])
+        m.addActions([self.act_sort_az, self.act_sort_za])
         m.addSeparator()
         m.addActions([self.act_strip, self.act_strip_returns])
 
@@ -754,7 +773,7 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addActions([self.act_tab_switch, self.act_tray_minimize, self.act_portable])
         m.addSeparator()
-        m.addAction(self.act_auto_paste)
+        m.addActions([self.act_paste_plain_others, self.act_auto_paste])
         m.addSeparator()
         m.addAction(self.act_spell)
         self.spell_lang_menu = m.addMenu(tr("Spelling &Language"))
@@ -1033,6 +1052,8 @@ class MainWindow(QMainWindow):
         on_close = s.value("options/on_close", "ask", type=str)
         self.act_close_modes[on_close if on_close in CLOSE_MODES else "ask"].setChecked(True)
         self.act_tab_switch.setChecked(s.value("options/tab_switch", False, type=bool))
+        self.act_paste_plain_others.setChecked(s.value("options/paste_plain", True, type=bool))
+        self.editor.plain_from_others = self.act_paste_plain_others.isChecked()
         self.set_tab_switch(self.act_tab_switch.isChecked())
         self.act_tray_minimize.setChecked(s.value("options/tray_on_minimize", False, type=bool))
         self.act_portable.blockSignals(True)
@@ -1792,7 +1813,8 @@ class MainWindow(QMainWindow):
         self.editor.setReadOnly(on)
         self.tree.setDragDropMode(QAbstractItemView.NoDragDrop if on else QAbstractItemView.InternalMove)
         self.tree.setEditTriggers(QAbstractItemView.NoEditTriggers if on else NoteTree.EDIT_TRIGGERS)
-        for act in (self.act_save, self.act_paste, self.act_date, self.act_time, self.act_datetime,
+        for act in (self.act_save, self.act_paste, self.act_paste_plain, self.act_sort_az, self.act_sort_za,
+                    self.act_date, self.act_time, self.act_datetime,
                     self.act_link_file, self.act_link_folder, self.act_insert_file, self.act_replace,
                     self.act_upper, self.act_lower, self.act_strip, self.act_strip_returns,
                     self.act_import_tree, self.act_import_text, self.act_import_csv,
@@ -2261,6 +2283,20 @@ class MainWindow(QMainWindow):
         if extra:
             menu.insertActions(first, extra)
             menu.insertSeparator(first)
+        writable = self.editor.isEnabled() and not self.read_only
+        if writable:
+            # "Paste as Plain Text" right under Qt's own Paste.
+            paste = next((a for a in menu.actions() if a.objectName() == "edit-paste"), None)
+            after = menu.actions()[menu.actions().index(paste) + 1] if paste in menu.actions()[:-1] else None
+            menu.insertAction(after, self.act_paste_plain)
+        if writable and self.editor.textCursor().hasSelection():
+            menu.addSeparator()
+            self.act_mark.setIcon(self._swatch(self.marker_color()))
+            menu.addAction(self.act_mark)
+            if self._selection_has_highlight():
+                menu.addAction(self.act_unmark)
+            if self._selected_blocks(quiet=True):
+                menu.addActions([self.act_sort_az, self.act_sort_za])
         menu.addSeparator()
         menu.addActions([self.act_find, self.act_find_next])
         nav = menu.addMenu(tr("&Navigate"))
@@ -2327,6 +2363,7 @@ class MainWindow(QMainWindow):
             fmt = QTextCharFormat()
             if background:
                 fmt.setBackground(color)
+                self.settings.setValue("format/marker_color", color.name())   # used by Highlight
             else:
                 fmt.setForeground(color)
             self._merge(fmt)
@@ -2511,6 +2548,162 @@ class MainWindow(QMainWindow):
                 it += 1
             block = block.next()
         return out
+
+    # ------------------------------------------------ marker and line sorting
+
+    def marker_color(self) -> QColor:
+        """The colour of Highlight: the last one picked in Format > Highlight
+        Colour, yellow at first."""
+        color = QColor(self.settings.value("format/marker_color", DEFAULT_MARKER, type=str))
+        return color if color.isValid() else QColor(DEFAULT_MARKER)
+
+    @staticmethod
+    def _ink_for(background: QColor) -> QColor:
+        """Text colour that stays readable on a highlight, whatever the theme."""
+        light = 0.299 * background.red() + 0.587 * background.green() + 0.114 * background.blue()
+        return QColor("#000000") if light >= 140 else QColor("#ffffff")
+
+    @staticmethod
+    def _swatch(color: QColor) -> QIcon:
+        pm = QPixmap(14, 14)
+        pm.fill(color)
+        return QIcon(pm)
+
+    def _selection_has_highlight(self) -> bool:
+        cursor = self.editor.textCursor()
+        if not (self.editor.rich and cursor.hasSelection()):
+            return False
+        return any(fmt.background().style() != Qt.NoBrush and not fmt.isImageFormat()
+                   for _s, _e, fmt in self._fragments(cursor.selectionStart(), cursor.selectionEnd()))
+
+    def highlight_selection(self) -> bool:
+        """Mark the selected text in the highlight colour, with text that
+        stays readable on it."""
+        if not self.editor.textCursor().hasSelection():
+            if self.editor.isEnabled():
+                self.statusBar().showMessage(tr("Select the text to highlight first."), 4000)
+            return False
+        if not self._rich_ready():
+            return False
+        color = self.marker_color()
+        fmt = QTextCharFormat()
+        fmt.setBackground(color)
+        fmt.setForeground(self._ink_for(color))
+        self.editor.textCursor().mergeCharFormat(fmt)
+        self.editor.setFocus()
+        return True
+
+    def remove_highlight(self) -> bool:
+        """Take the highlight off the selected text (and the text colour that
+        Highlight put with it); other formatting stays."""
+        cursor = self.editor.textCursor()
+        if not (self.editor.isEnabled() and self._writable() and self.editor.rich and cursor.hasSelection()):
+            return False
+        edit = QTextCursor(self.editor.document())
+        edit.beginEditBlock()
+        changed = False
+        for s, e, fmt in self._fragments(cursor.selectionStart(), cursor.selectionEnd()):
+            if fmt.isImageFormat() or fmt.background().style() == Qt.NoBrush:
+                continue
+            new = QTextCharFormat(fmt)
+            if (fmt.foreground().style() != Qt.NoBrush
+                    and fmt.foreground().color() == self._ink_for(fmt.background().color())):
+                new.clearForeground()
+            new.clearBackground()
+            edit.setPosition(s)
+            edit.setPosition(e, QTextCursor.KeepAnchor)
+            edit.setCharFormat(new)
+            changed = True
+        edit.endEditBlock()
+        return changed
+
+    def _selected_blocks(self, quiet: bool = False) -> list:
+        """The lines (text blocks) the selection touches, when it spans two
+        or more. A selection that ends at the very start of a line leaves
+        that line out."""
+        cursor = self.editor.textCursor()
+        if not cursor.hasSelection():
+            if not quiet:
+                self.statusBar().showMessage(tr("Select the lines to sort first."), 4000)
+            return []
+        doc = self.editor.document()
+        start, end = cursor.selectionStart(), cursor.selectionEnd()
+        first, last = doc.findBlock(start), doc.findBlock(end)
+        if last.blockNumber() > first.blockNumber() and last.position() == end:
+            last = last.previous()
+        if last.blockNumber() <= first.blockNumber():
+            if not quiet:
+                self.statusBar().showMessage(tr("Select two or more lines to sort."), 4000)
+            return []
+        blocks, block = [], first
+        while block.isValid() and block.blockNumber() <= last.blockNumber():
+            blocks.append(block)
+            block = block.next()
+        return blocks
+
+    def sort_lines(self, descending: bool = False) -> bool:
+        """Sort the selected lines A–Z (or Z–A). Each line keeps its
+        formatting; one Ctrl+Z undoes it."""
+        if not self.editor.isEnabled() or not self._writable():
+            return False
+        blocks = self._selected_blocks()
+        if not blocks:
+            return False
+        lines = [b.text() for b in blocks]
+        order = textfmt.sorted_line_order(lines, descending)
+        if order == list(range(len(blocks))):
+            self.statusBar().showMessage(tr("The lines are already in order."), 3000)
+            return False
+        # Each line as runs of equally formatted text (pictures included), with
+        # its paragraph format; the paragraph format also says which list it is in.
+        items = []
+        for b in blocks:
+            runs, it = [], b.begin()
+            while not it.atEnd():
+                frag = it.fragment()
+                if frag.isValid():
+                    runs.append((frag.text(), frag.charFormat()))
+                it += 1
+            items.append((runs, b.blockFormat(), b.charFormat()))
+        doc = self.editor.document()
+        start = blocks[0].position()
+        edit = QTextCursor(doc)
+        edit.beginEditBlock()
+        edit.setPosition(start)
+        edit.setPosition(blocks[-1].position() + blocks[-1].length() - 1, QTextCursor.KeepAnchor)
+        edit.removeSelectedText()
+        for n, i in enumerate(order):
+            runs, block_fmt, char_fmt = items[i]
+            if n:
+                edit.insertBlock(block_fmt, char_fmt)
+            else:
+                edit.setBlockFormat(block_fmt)
+                edit.setBlockCharFormat(char_fmt)
+            for text, fmt in runs:
+                if fmt.isImageFormat():
+                    for _ in text:
+                        edit.insertImage(fmt.toImageFormat())
+                else:
+                    edit.insertText(text, fmt)
+        edit.endEditBlock()
+        end = edit.position()
+        edit.setPosition(start)
+        edit.setPosition(end, QTextCursor.KeepAnchor)
+        self.editor.setTextCursor(edit)
+        return True
+
+    def paste_plain(self) -> None:
+        """Paste the clipboard's text without its formatting."""
+        if not self.editor.isEnabled() or not self._writable():
+            return
+        text = QApplication.clipboard().text()
+        if text:
+            self.editor.insert_plain(text)
+            self.editor.setFocus()
+
+    def set_paste_plain_others(self, on: bool) -> None:
+        self.settings.setValue("options/paste_plain", on)
+        self.editor.plain_from_others = on
 
     def clear_formatting(self) -> None:
         if not self.editor.isEnabled() or not self._writable() or not self.editor.rich:

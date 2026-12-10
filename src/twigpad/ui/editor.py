@@ -13,6 +13,9 @@ from PyQt5.QtWidgets import QTextEdit
 from ..twig import IMAGE_SCHEME
 
 MAX_IMAGE_WIDTH = 640   # wider pictures are shown smaller (the file keeps the original)
+# Marks text copied in Twigpad itself, so pasting it keeps its formatting even
+# when text from other programs is pasted plain.
+OWN_MIME = "application/x-twigpad-text"
 
 
 def image_ext(data: bytes) -> str:
@@ -49,7 +52,8 @@ def image_to_png(image: QImage) -> bytes:
 class ArticleEdit(QTextEdit):
     """``rich`` decides whether pasted formatting is kept. ``needRich`` asks
     the window to turn the note into a formatted note (an image was pasted
-    into a plain note)."""
+    into a plain note). With ``plain_from_others`` on, text copied in other
+    programs (web pages, email) is pasted without its formatting."""
 
     needRich = pyqtSignal()
 
@@ -57,6 +61,7 @@ class ArticleEdit(QTextEdit):
         super().__init__(parent)
         self.images: Dict[str, bytes] = {}
         self.rich = False
+        self.plain_from_others = True
         self.setAcceptRichText(False)
 
     def set_rich(self, on: bool) -> None:
@@ -126,6 +131,11 @@ class ArticleEdit(QTextEdit):
     def canInsertFromMimeData(self, source) -> bool:
         return source.hasImage() or super().canInsertFromMimeData(source)
 
+    def createMimeDataFromSelection(self):
+        data = super().createMimeDataFromSelection()
+        data.setData(OWN_MIME, QByteArray(b"1"))
+        return data
+
     def insertFromMimeData(self, source) -> None:
         # A picture on its own (a screenshot, an image copied in a viewer).
         # Spreadsheets also offer a picture next to their text: keep the text.
@@ -134,4 +144,14 @@ class ArticleEdit(QTextEdit):
             if isinstance(image, QImage) and not image.isNull():
                 self.insert_image(image_to_png(image))
                 return
+        if (self.rich and self.plain_from_others and source.hasText()
+                and not source.hasFormat(OWN_MIME)):
+            self.insert_plain(source.text())
+            return
         super().insertFromMimeData(source)
+
+    def insert_plain(self, text: str) -> None:
+        """Insert text without formatting; it takes the look of the text
+        at the cursor."""
+        self.textCursor().insertText(text.replace("\r\n", "\n").replace("\r", "\n"))
+        self.ensureCursorVisible()

@@ -40,6 +40,15 @@ class TextFormatTests(unittest.TestCase):
                          "Hello there, this line was wrapped by the mail program.\n\n"
                          "Second paragraph continues here.")
 
+    def test_sorted_line_order(self):
+        lines = ["- pear", "item 10", "", "Ärger", "item 2", "- Apple", "zebra"]
+        order = textfmt.sorted_line_order(lines)
+        self.assertEqual([lines[i] for i in order],
+                         ["- Apple", "Ärger", "item 2", "item 10", "- pear", "zebra", ""])
+        order = textfmt.sorted_line_order(lines, descending=True)
+        self.assertEqual([lines[i] for i in order],
+                         ["zebra", "- pear", "item 10", "item 2", "Ärger", "- Apple", ""])
+
 
 class ImportExportHelperTests(unittest.TestCase):
     def test_csv_rows_become_nodes(self):
@@ -292,6 +301,103 @@ class LiteWindowTests(unittest.TestCase):
         app.processEvents()
         self.win.restore_from_tray()
         self.assertTrue(self.win.isVisible())
+
+
+    # ---------------------------------------------- paste, highlight, sort lines
+
+    def select_lines(self, first, last, end_col=None):
+        doc = self.win.editor.document()
+        cursor = self.win.editor.textCursor()
+        cursor.setPosition(doc.findBlockByNumber(first).position())
+        block = doc.findBlockByNumber(last)
+        cursor.setPosition(block.position() + (block.length() - 1 if end_col is None else end_col),
+                           QTextCursor.KeepAnchor)
+        self.win.editor.setTextCursor(cursor)
+
+    def test_paste_from_other_programs_is_plain(self):
+        from PyQt5.QtCore import QMimeData
+        from twigpad.ui.editor import OWN_MIME
+        editor = self.win.editor
+        self.win.make_rich()
+        editor.setHtml("<p>x</p>")
+        web = QMimeData()
+        web.setHtml("<b style='font-size:30pt'>Web</b>")
+        web.setText("Web")
+        editor.insertFromMimeData(web)
+        self.assertNotIn("30pt", editor.toHtml())
+        self.assertIn("Web", editor.toPlainText())
+        own = QMimeData()
+        own.setHtml("<span style='font-size:30pt'>Own</span>")
+        own.setText("Own")
+        own.setData(OWN_MIME, b"1")
+        editor.insertFromMimeData(own)
+        self.assertIn("30pt", editor.toHtml())          # copied in Twigpad: kept
+        self.win.act_paste_plain_others.setChecked(False)
+        editor.insertFromMimeData(web)
+        self.assertRegex(editor.toHtml(), "font-weight:[67]00")   # option off: kept
+        self.assertFalse(self.win.settings.value("options/paste_plain", True, type=bool))
+
+    def test_paste_as_plain_text(self):
+        from PyQt5.QtCore import QMimeData
+        self.win.make_rich()
+        self.win.editor.setHtml("<p></p>")
+        data = QMimeData()
+        data.setHtml("<b>Bold</b>")
+        data.setText("Bold")
+        app.clipboard().setMimeData(data)
+        self.win.paste_plain()
+        self.assertEqual(self.win.editor.toPlainText(), "Bold")
+        self.assertNotRegex(self.win.editor.toHtml(), "font-weight:[67]00")
+
+    def test_highlight_and_remove(self):
+        editor = self.win.editor
+        editor.setPlainText("hello world")
+        self.assertFalse(self.win.highlight_selection())           # nothing selected
+        self.select_lines(0, 0, end_col=5)
+        self.assertTrue(self.win.highlight_selection())
+        self.assertTrue(editor.rich)                                # a plain note becomes formatted
+        fmt = editor.textCursor().charFormat()
+        self.assertEqual(fmt.background().color().name(), "#ffeb3b")
+        self.assertEqual(fmt.foreground().color().name(), "#000000")  # readable on yellow
+        self.assertTrue(self.win._selection_has_highlight())
+        self.assertTrue(self.win.remove_highlight())
+        self.assertFalse(self.win._selection_has_highlight())
+        from PyQt5.QtCore import Qt
+        self.assertEqual(editor.textCursor().charFormat().foreground().style(), Qt.NoBrush)
+        self.win.settings.setValue("format/marker_color", "#1e3a8a")
+        self.select_lines(0, 0, end_col=5)
+        self.win.highlight_selection()
+        self.assertEqual(editor.textCursor().charFormat().foreground().color().name(), "#ffffff")
+
+    def test_sort_lines(self):
+        editor = self.win.editor
+        editor.setPlainText("Title\n- pear\n- apple\n- fig\nend")
+        self.select_lines(1, 3, end_col=2)
+        self.assertTrue(self.win.sort_lines())
+        self.assertEqual(editor.toPlainText(), "Title\n- apple\n- fig\n- pear\nend")
+        self.assertEqual(editor.textCursor().selectedText(), "- apple\u2029- fig\u2029- pear")
+        editor.undo()                                                # one step
+        self.assertEqual(editor.toPlainText(), "Title\n- pear\n- apple\n- fig\nend")
+        self.select_lines(1, 4, end_col=0)          # ends at the start of "end": not included
+        self.assertTrue(self.win.sort_lines(descending=True))
+        self.assertEqual(editor.toPlainText(), "Title\n- pear\n- fig\n- apple\nend")
+        self.select_lines(1, 1)
+        self.assertFalse(self.win.sort_lines())                      # one line
+        self.select_lines(1, 3)
+        self.assertFalse(self.win.sort_lines(descending=True))       # already in order
+
+    def test_sort_lines_keeps_formatting_and_lists(self):
+        editor = self.win.editor
+        self.win.make_rich()
+        editor.setHtml("<p>head</p><ul><li>pear</li><li><b>apple</b></li><li>fig</li></ul><p>tail</p>")
+        self.select_lines(1, 3)
+        self.assertTrue(self.win.sort_lines())
+        doc = editor.document()
+        self.assertEqual(editor.toPlainText(), "head\napple\nfig\npear\ntail")
+        self.assertEqual([doc.findBlockByNumber(i).textList() is not None for i in range(5)],
+                         [False, True, True, True, False])
+        from PyQt5.QtGui import QFont
+        self.assertEqual(doc.findBlockByNumber(1).begin().fragment().charFormat().fontWeight(), QFont.Bold)
 
 
 if __name__ == "__main__":

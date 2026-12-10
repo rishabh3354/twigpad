@@ -794,5 +794,21 @@
  "Columns:": "段組み:",
  "One": "1 段",
  "Two": "2 段",
- "Print Options": "印刷オプション"
+ "Print Options": "印刷オプション",
+ "Paste a&s Plain Text": "書式なしテキストとして貼り付け(&T)",
+ "Highlight": "ハイライト",
+ "Remove Highlight": "ハイライトを解除",
+ "Sor&t Lines A–Z": "行を並べ替え A–Z(&A)",
+ "Sort Lines &Z–A": "行を並べ替え Z–A(&Z)",
+ "Paste Text From Other Programs &Without Formatting": "他のプログラムからのテキストを書式なしで貼り付け(&W)",
+ "Paste the copied text without its formatting": "コピーしたテキストを書式なしで貼り付けます",
+ "Highlight the selected text like a marker pen, in the last highlight colour": "選択したテキストを蛍光ペンのように、最後に使ったハイライト色で強調します",
+ "Remove the highlight from the selected text": "選択したテキストのハイライトを解除します",
+ "Sort the selected lines in alphabetical order": "選択した行をアルファベット順に並べ替えます",
+ "Sort the selected lines in reverse alphabetical order": "選択した行を逆アルファベット順に並べ替えます",
+ "Text copied from web pages, email and other programs is pasted as plain text; text copied in Twigpad keeps its formatting": "Web ページ、メール、その他のプログラムからコピーしたテキストは書式なしで貼り付けられます。Twigpad 内でコピーしたテキストは書式が保たれます",
+ "The lines are already in order.": "行はすでに並んでいます。",
+ "Select the text to highlight first.": "先にハイライトするテキストを選択してください。",
+ "Select the lines to sort first.": "先に並べ替える行を選択してください。",
+ "Select two or more lines to sort.": "並べ替えるには 2 行以上を選択してください。"
 }

@@ -6,6 +6,20 @@ All notable changes to Twigpad are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Text copied from web pages, email and other programs is pasted without its
+  formatting into formatted notes too (Options → Paste Text From Other
+  Programs Without Formatting, on by default). Text copied in Twigpad keeps
+  its formatting.
+- Edit → Paste as Plain Text (Ctrl+Shift+V in the article), also in the
+  article's right-click menu.
+- Highlight and Remove Highlight for the selected text, in the right-click
+  menu and the Format menu: a marker pen in the last highlight colour, with
+  text kept readable on it.
+- Sort Lines A–Z and Z–A for the selected lines, in the right-click menu and
+  the Format menu. Lines keep their formatting and list bullets, and numbers
+  sort by value.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

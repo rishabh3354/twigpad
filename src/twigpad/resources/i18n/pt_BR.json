@@ -811,5 +811,21 @@
  "Columns:": "Colunas:",
  "One": "Uma",
  "Two": "Duas",
- "Print Options": "Opções de impressão"
+ "Print Options": "Opções de impressão",
+ "Paste a&s Plain Text": "Colar como &texto simples",
+ "Highlight": "Destacar",
+ "Remove Highlight": "Remover destaque",
+ "Sor&t Lines A–Z": "Ordenar linhas &A–Z",
+ "Sort Lines &Z–A": "Ordenar linhas &Z–A",
+ "Paste Text From Other Programs &Without Formatting": "Colar texto de outros programas &sem formatação",
+ "Paste the copied text without its formatting": "Colar o texto copiado sem a formatação",
+ "Highlight the selected text like a marker pen, in the last highlight colour": "Destacar o texto selecionado como um marca-texto, na última cor de destaque",
+ "Remove the highlight from the selected text": "Remover o destaque do texto selecionado",
+ "Sort the selected lines in alphabetical order": "Ordenar as linhas selecionadas em ordem alfabética",
+ "Sort the selected lines in reverse alphabetical order": "Ordenar as linhas selecionadas em ordem alfabética inversa",
+ "Text copied from web pages, email and other programs is pasted as plain text; text copied in Twigpad keeps its formatting": "Texto copiado de páginas web, e-mails e outros programas é colado como texto simples; texto copiado no Twigpad mantém a formatação",
+ "The lines are already in order.": "As linhas já estão em ordem.",
+ "Select the text to highlight first.": "Selecione primeiro o texto a destacar.",
+ "Select the lines to sort first.": "Selecione primeiro as linhas a ordenar.",
+ "Select two or more lines to sort.": "Selecione duas ou mais linhas para ordenar."
 }

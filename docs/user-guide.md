@@ -90,6 +90,7 @@ its first line.
 | Ctrl+Shift+D / Ctrl+Shift+T | Insert date / time |
 | Ctrl+Z / Ctrl+Y | Undo / redo (per node) |
 | Ctrl+H | Follow the link at the cursor |
+| Ctrl+Shift+V | Paste as plain text (without formatting) |
 | Ctrl+Tab or F6 | Switch between tree and article |
 
 **Edit → Insert → Text from File** inserts a text file at the cursor;
@@ -98,8 +99,16 @@ whole article with a file (Ctrl+Z brings the old text back).
 
 **Cut** and **Copy** work on the whole article when nothing is selected.
 **Edit → Delete** deletes the selection, or, with nothing selected, the whole
-article after asking. The article's right-click menu also has Find, Find
-Next and Navigate → Go to Start / Go to End.
+article after asking. The article's right-click menu also has Paste as Plain
+Text, Find, Find Next and Navigate → Go to Start / Go to End. With text
+selected it also has **Highlight**, **Remove Highlight** (when the selection is
+highlighted) and **Sort Lines A–Z / Z–A** (when two or more lines are selected).
+
+**Sort Lines A–Z** and **Z–A** (also in the **Format** menu) sort the selected
+lines. Case and accents don't matter, numbers sort by value (`Item 2` before
+`Item 10`), and leading dashes and bullets are ignored, so `- pear` sorts
+under P. Empty lines go to the end. Each line keeps its formatting and list
+bullet, and Ctrl+Z undoes the sort in one step.
 
 The **Format** menu changes the selected text, or the whole article when
 nothing is selected (Ctrl+Z undoes it):
@@ -119,6 +128,7 @@ menu and the note becomes a *formatted note*:
 |---|---|
 | Bold, Italic, Underline | Ctrl+B, Ctrl+I, Ctrl+U |
 | Strikethrough, Text Colour, Highlight Colour, Font | |
+| Highlight, Remove Highlight (of the selected text) | |
 | Larger / Smaller Text | Ctrl+Shift+. / Ctrl+Shift+, |
 | Paragraph Style: Normal Text, Heading 1-3 | Ctrl+0, Ctrl+1, Ctrl+2, Ctrl+3 |
 | Alignment, Bulleted List, Numbered List | |
@@ -127,8 +137,20 @@ menu and the note becomes a *formatted note*:
 | Clear Formatting (of the selected text) | |
 | Convert Note to Plain Text | |
 
+**Highlight** marks the selected text like a marker pen, in the colour you
+last picked with **Highlight Colour** (yellow at first), and makes the text
+dark or light so it stays readable on it. **Remove Highlight** takes the
+marker off again and leaves other formatting alone. Both are also in the
+article's right-click menu.
+
 Pasting a picture (a screenshot, an image copied in a viewer) also makes the
 note formatted. In plain notes, pasted text loses its formatting, as before.
+In formatted notes, text copied from web pages, email and other programs is
+also pasted without its formatting (it takes the look of the text around it),
+while text copied in Twigpad keeps its formatting. To keep the formatting from
+other programs, turn off **Options → Paste Text From Other Programs Without
+Formatting**. **Edit → Paste as Plain Text** (Ctrl+Shift+V) always pastes
+plain text.
 Search, links, tags, spelling and word count work in formatted notes too.
 
 Formatted notes, pictures, note icons and colours, and passwords are saved in
@@ -368,6 +390,7 @@ Flatpak) set this up when they are installed.
 | Keep a backup copy (`<file>.hjt.bak`) when saving: the file as it was when you opened it | On |
 | Auto-save every 5 minutes: saves the file itself | Off |
 | Auto-save a backup copy every 5 minutes and on close: unsaved changes go to a second file next to yours (`notes.hjt` → `notes-copy.hjt`; a `.hjt` file with formatting gets a `.twig` copy so nothing is lost). Your file only changes when you save | Off |
+| Paste Text From Other Programs Without Formatting: web pages, email and other programs paste as plain text into formatted notes; text copied in Twigpad keeps its formatting | On |
 | Automatic Paste: text you copy in other programs is added to the end of the current article (for collecting snippets) | Off, not remembered |
 | Use Tab to Switch Between Tree and Article: Tab switches panes and Ctrl+Tab types a tab in the article | Off |
 | Minimize to Tray Instead of the Taskbar | Off |

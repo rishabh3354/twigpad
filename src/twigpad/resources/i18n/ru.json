@@ -828,5 +828,21 @@
  "Columns:": "Столбцы:",
  "One": "Один",
  "Two": "Два",
- "Print Options": "Параметры печати"
+ "Print Options": "Параметры печати",
+ "Paste a&s Plain Text": "Вставить как простой &текст",
+ "Highlight": "Выделить маркером",
+ "Remove Highlight": "Убрать выделение маркером",
+ "Sor&t Lines A–Z": "Сортировать строки &А–Я",
+ "Sort Lines &Z–A": "Сортировать строки &Я–А",
+ "Paste Text From Other Programs &Without Formatting": "Вставлять текст из других программ &без форматирования",
+ "Paste the copied text without its formatting": "Вставить скопированный текст без форматирования",
+ "Highlight the selected text like a marker pen, in the last highlight colour": "Выделить выбранный текст, как маркером, последним выбранным цветом выделения",
+ "Remove the highlight from the selected text": "Убрать выделение маркером с выбранного текста",
+ "Sort the selected lines in alphabetical order": "Отсортировать выбранные строки по алфавиту",
+ "Sort the selected lines in reverse alphabetical order": "Отсортировать выбранные строки в обратном алфавитном порядке",
+ "Text copied from web pages, email and other programs is pasted as plain text; text copied in Twigpad keeps its formatting": "Текст, скопированный с веб-страниц, из писем и других программ, вставляется как простой текст; текст, скопированный в Twigpad, сохраняет форматирование",
+ "The lines are already in order.": "Строки уже упорядочены.",
+ "Select the text to highlight first.": "Сначала выделите текст, который нужно отметить маркером.",
+ "Select the lines to sort first.": "Сначала выделите строки для сортировки.",
+ "Select two or more lines to sort.": "Выделите две или более строк для сортировки."
 }

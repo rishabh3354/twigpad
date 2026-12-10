@@ -794,5 +794,21 @@
  "Columns:": "分栏：",
  "One": "一栏",
  "Two": "两栏",
- "Print Options": "打印选项"
+ "Print Options": "打印选项",
+ "Paste a&s Plain Text": "粘贴为纯文本(&T)",
+ "Highlight": "高亮",
+ "Remove Highlight": "取消高亮",
+ "Sor&t Lines A–Z": "按 A–Z 排序行(&A)",
+ "Sort Lines &Z–A": "按 Z–A 排序行(&Z)",
+ "Paste Text From Other Programs &Without Formatting": "粘贴其他程序的文本时不带格式(&W)",
+ "Paste the copied text without its formatting": "粘贴复制的文本，不带其格式",
+ "Highlight the selected text like a marker pen, in the last highlight colour": "像荧光笔一样用上次的高亮颜色标记所选文本",
+ "Remove the highlight from the selected text": "取消所选文本的高亮",
+ "Sort the selected lines in alphabetical order": "按字母顺序排列所选行",
+ "Sort the selected lines in reverse alphabetical order": "按字母倒序排列所选行",
+ "Text copied from web pages, email and other programs is pasted as plain text; text copied in Twigpad keeps its formatting": "从网页、电子邮件和其他程序复制的文本将以纯文本粘贴；在 Twigpad 中复制的文本保留格式",
+ "The lines are already in order.": "这些行已经是有序的。",
+ "Select the text to highlight first.": "请先选择要高亮的文本。",
+ "Select the lines to sort first.": "请先选择要排序的行。",
+ "Select two or more lines to sort.": "请选择两行或更多行进行排序。"
 }

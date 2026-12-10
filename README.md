@@ -57,7 +57,8 @@ keyboard, and who want their notes to still open in twenty years.
 - **Auto-save your way.** Every 5 minutes, save the file itself, or keep your changes in a separate backup copy (`notes-copy.hjt`) that is also written when you close, so your file only changes when you save.
 - **Export and print.** Export a note, a branch or the whole notebook as a text outline or an HTML web page, save a branch as its own file, or print it in one or two columns per page, with a font size for paper that's separate from the editor's.
 - **Import.** Text files (several at once), CSV files (a note per row), other tree files and backups.
-- **Clean up pasted text.** UPPERCASE, lowercase, and removing indentation, quote marks and hard line breaks from pasted email.
+- **Clean up pasted text.** Text from web pages and email is pasted without its formatting. UPPERCASE, lowercase, sort lines A–Z, and remove indentation, quote marks and hard line breaks from pasted email.
+- **Highlight like a marker pen.** Select text and right-click → Highlight; Remove Highlight takes it off again.
 - **Collect snippets.** Automatic Paste adds everything you copy in other programs to the current note.
 - **Formatted notes and pictures.** Bold, colours, headings, lists, tables and pictures, plus icons and colours for notes.
 - **Password protection.** Encrypt a notes file with AES-256.

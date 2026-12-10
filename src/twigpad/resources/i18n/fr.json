@@ -811,5 +811,21 @@
  "Columns:": "Colonnes :",
  "One": "Une",
  "Two": "Deux",
- "Print Options": "Options d’impression"
+ "Print Options": "Options d’impression",
+ "Paste a&s Plain Text": "Coller en &texte brut",
+ "Highlight": "Surligner",
+ "Remove Highlight": "Retirer le surlignage",
+ "Sor&t Lines A–Z": "Trier les lignes &A–Z",
+ "Sort Lines &Z–A": "Trier les lignes &Z–A",
+ "Paste Text From Other Programs &Without Formatting": "Coller le texte d’autres programmes &sans mise en forme",
+ "Paste the copied text without its formatting": "Coller le texte copié sans sa mise en forme",
+ "Highlight the selected text like a marker pen, in the last highlight colour": "Surligner le texte sélectionné comme avec un surligneur, dans la dernière couleur de surlignage",
+ "Remove the highlight from the selected text": "Retirer le surlignage du texte sélectionné",
+ "Sort the selected lines in alphabetical order": "Trier les lignes sélectionnées par ordre alphabétique",
+ "Sort the selected lines in reverse alphabetical order": "Trier les lignes sélectionnées par ordre alphabétique inverse",
+ "Text copied from web pages, email and other programs is pasted as plain text; text copied in Twigpad keeps its formatting": "Le texte copié depuis des pages web, des e-mails et d’autres programmes est collé en texte brut ; le texte copié dans Twigpad garde sa mise en forme",
+ "The lines are already in order.": "Les lignes sont déjà dans l’ordre.",
+ "Select the text to highlight first.": "Sélectionnez d’abord le texte à surligner.",
+ "Select the lines to sort first.": "Sélectionnez d’abord les lignes à trier.",
+ "Select two or more lines to sort.": "Sélectionnez au moins deux lignes à trier."
 }
