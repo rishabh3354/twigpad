@@ -52,6 +52,11 @@ parts:
       # the one the snap runs on.
       - PYTHONPATH: ""
       - PATH: /usr/bin:/bin:$PATH
+      # It also puts the SDK's libraries first on LD_LIBRARY_PATH. Their libexpat
+      # is older than the one Ubuntu's current python3.10 needs, so python3 then
+      # fails with "undefined symbol: XML_SetHashSalt16Bytes". This part only
+      # installs wheels with pip and needs none of the SDK's libraries.
+      - LD_LIBRARY_PATH: ""
       - PIP_NO_CACHE_DIR: "1"
       - PIP_DISABLE_PIP_VERSION_CHECK: "1"
     stage-packages:
